@@ -1,12 +1,26 @@
 "use client";
 
-import Swal, { SweetAlertIcon } from "sweetalert2";
-// import "sweetalert2/dist/sweetalert2.min.css";
+import type { SweetAlertIcon } from "sweetalert2";
 
 /**
  * Maison Charcoal Haute Parfumerie
- * Unified Luxury SweetAlert2 Notification Suite
+ * Lazy-loaded Luxury SweetAlert2 Notification Suite
+ * SweetAlert2 (~35KB+ gzipped) is dynamically imported ONLY when an alert/toast fires,
+ * keeping it completely out of the initial page JS bundle.
  */
+
+let swalPromise: Promise<typeof import("sweetalert2").default> | null = null;
+
+async function getSwal() {
+  if (!swalPromise) {
+    swalPromise = Promise.all([
+      import("sweetalert2"),
+      // @ts-expect-error CSS side-effect import
+      import("sweetalert2/dist/sweetalert2.min.css"),
+    ]).then(([mod]) => mod.default);
+  }
+  return swalPromise;
+}
 
 const baseCustomClass = {
   popup: "vip-swal",
@@ -14,10 +28,12 @@ const baseCustomClass = {
   cancelButton: "btn-secondary !px-5 !py-2.5",
 };
 
-/**
- * Display a luxury success alert modal
- */
-export async function alertSuccess(title: string, message: string = "", confirmButtonText: string = "Understood") {
+export async function alertSuccess(
+  title: string,
+  message: string = "",
+  confirmButtonText: string = "Understood"
+) {
+  const Swal = await getSwal();
   return Swal.fire({
     title,
     html: message ? `<p class="text-neutral-300 text-sm mt-1">${message}</p>` : undefined,
@@ -25,19 +41,15 @@ export async function alertSuccess(title: string, message: string = "", confirmB
     customClass: baseCustomClass,
     buttonsStyling: false,
     confirmButtonText,
-    showClass: {
-      popup: "animate__animated animate__fadeInDown animate__faster",
-    },
-    hideClass: {
-      popup: "animate__animated animate__fadeOutUp animate__faster",
-    },
   });
 }
 
-/**
- * Display a luxury error alert modal
- */
-export async function alertError(title: string, message: string = "", confirmButtonText: string = "Dismiss") {
+export async function alertError(
+  title: string,
+  message: string = "",
+  confirmButtonText: string = "Dismiss"
+) {
+  const Swal = await getSwal();
   return Swal.fire({
     title,
     html: message ? `<p class="text-neutral-300 text-sm mt-1">${message}</p>` : undefined,
@@ -48,10 +60,12 @@ export async function alertError(title: string, message: string = "", confirmBut
   });
 }
 
-/**
- * Display a luxury warning alert modal
- */
-export async function alertWarning(title: string, message: string = "", confirmButtonText: string = "Acknowledge") {
+export async function alertWarning(
+  title: string,
+  message: string = "",
+  confirmButtonText: string = "Acknowledge"
+) {
+  const Swal = await getSwal();
   return Swal.fire({
     title,
     html: message ? `<p class="text-neutral-300 text-sm mt-1">${message}</p>` : undefined,
@@ -62,10 +76,12 @@ export async function alertWarning(title: string, message: string = "", confirmB
   });
 }
 
-/**
- * Display a luxury info alert modal
- */
-export async function alertInfo(title: string, message: string = "", confirmButtonText: string = "Got it") {
+export async function alertInfo(
+  title: string,
+  message: string = "",
+  confirmButtonText: string = "Got it"
+) {
+  const Swal = await getSwal();
   return Swal.fire({
     title,
     html: message ? `<p class="text-neutral-300 text-sm mt-1">${message}</p>` : undefined,
@@ -76,10 +92,6 @@ export async function alertInfo(title: string, message: string = "", confirmButt
   });
 }
 
-/**
- * Display a luxury confirm dialog modal
- * Returns true if confirmed, false otherwise
- */
 export async function alertConfirm(
   title: string,
   message: string,
@@ -87,6 +99,7 @@ export async function alertConfirm(
   cancelButtonText: string = "Cancel",
   icon: SweetAlertIcon = "question"
 ): Promise<boolean> {
+  const Swal = await getSwal();
   const result = await Swal.fire({
     title,
     html: message ? `<p class="text-neutral-300 text-sm mt-1">${message}</p>` : undefined,
@@ -102,14 +115,12 @@ export async function alertConfirm(
   return Boolean(result.isConfirmed);
 }
 
-/**
- * Display a top-end luxury toast notification
- */
-export function alertToast(
+export async function alertToast(
   title: string,
   type: "success" | "error" | "info" | "warning" = "success",
   timer: number = 3000
 ) {
+  const Swal = await getSwal();
   const Toast = Swal.mixin({
     toast: true,
     position: "top-end",
@@ -131,9 +142,6 @@ export function alertToast(
   });
 }
 
-/**
- * Luxury "Added to Bag" confirmation popup with thumbnail & quick checkout
- */
 export async function alertAddToCart({
   name,
   price,
@@ -143,6 +151,7 @@ export async function alertAddToCart({
   price: string | number;
   image?: string;
 }) {
+  const Swal = await getSwal();
   const displayPrice = typeof price === "number" ? `PKR ${price.toLocaleString()}` : price;
 
   const result = await Swal.fire({
@@ -173,10 +182,8 @@ export async function alertAddToCart({
   return Boolean(result.isConfirmed);
 }
 
-/**
- * Luxury Wishlist notification toast
- */
-export function alertWishlist(name: string, added: boolean) {
+export async function alertWishlist(name: string, added: boolean) {
+  const Swal = await getSwal();
   const toast = Swal.mixin({
     toast: true,
     position: "top-end",
@@ -194,6 +201,3 @@ export function alertWishlist(name: string, added: boolean) {
     html: `<span class="text-xs text-neutral-300">${name}</span>`,
   });
 }
-
-// Export default instance for custom usages
-export default Swal;

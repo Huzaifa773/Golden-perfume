@@ -153,6 +153,10 @@ model Product {
   @@index([isBestSeller])
   @@index([isNewArrival])
   @@index([isActive])
+  @@index([isActive, targetPage, isFeatured, createdAt])
+  @@index([isActive, categoryId, price])
+  @@index([isActive, price])
+  @@index([isActive, createdAt])
   @@fulltext([name, brand])
   @@map("products")
 }
@@ -174,6 +178,7 @@ model ProductVariant {
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId])
+  @@index([productId, position, price])
   @@map("product_variants")
 }
 
@@ -190,6 +195,7 @@ model ProductImage {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId])
+  @@index([productId, position])
   @@map("product_images")
 }
 

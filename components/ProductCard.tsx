@@ -1,12 +1,14 @@
 // components/ProductCard.tsx
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ShoppingBag, Eye, Star, Sparkles, Check } from "lucide-react";
 import { addToCart } from "@/lib/cart";
 import { alertToast } from "@/lib/alerts";
+import { LUXURY_BLUR_DATA_URL } from "@/lib/image-blur";
 
 export type ProductVariant = {
   id?: string;
@@ -54,8 +56,9 @@ function normalizeImages(input?: any[]): string[] {
   const urls = input
     .map((item) => {
       if (typeof item === "string") return item;
-      if (item && typeof item === "object" && typeof item.url === "string")
+      if (item && typeof item === "object" && typeof item.url === "string") {
         return item.url;
+      }
       return null;
     })
     .filter((url): url is string => Boolean(url && url.trim().length > 0));
@@ -67,27 +70,30 @@ export function ProductCard({ product }: ProductCardProps) {
   const [added, setAdded] = useState(false);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
 
-  // 3D Tilt interactive state (Task 4)
+  const images = normalizeImages(product.images);
+  const [imgSrc, setImgSrc] = useState(images[0]);
+
+  useEffect(() => {
+    setImgSrc(images[0]);
+  }, [images[0]]);
+
+  // Desktop-only 3D tilt state
   const cardRef = useRef<HTMLDivElement>(null);
   const [rotateX, setRotateX] = useState(0);
   const [rotateY, setRotateY] = useState(0);
   const [glarePos, setGlarePos] = useState({ x: 50, y: 50, opacity: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
-  const images = normalizeImages(product.images);
-  const currentImg = images[0];
-
-  // Dynamic variants from MySQL (Task 2)
-  const variants = Array.isArray(product.variants) && product.variants.length > 0
-    ? product.variants
-    : [];
+  const variants =
+    Array.isArray(product.variants) && product.variants.length > 0
+      ? product.variants
+      : [];
 
   const hasVariants = variants.length > 0;
   const activeVariant = hasVariants
     ? variants[selectedVariantIdx] || variants[0]
     : null;
 
-  // Strict binding: size ↔ price ↔ stock
   const displayPrice = activeVariant
     ? activeVariant.discountPrice && Number(activeVariant.discountPrice) > 0
       ? Number(activeVariant.discountPrice)
@@ -116,7 +122,6 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const isOutOfStock = stockAvailable <= 0;
 
-  // Quick Add handler: accurately passes the active variant's size to bind exact price/stock
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -132,25 +137,29 @@ export function ProductCard({ product }: ProductCardProps) {
     setTimeout(() => setAdded(false), 2000);
   };
 
-  // High performance CSS 3D Tilt Calculations (Task 4)
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (
+      !cardRef.current ||
+      (typeof window !== "undefined" &&
+        window.matchMedia?.("(pointer: coarse)")?.matches)
+    ) {
+      return;
+    }
     const rect = cardRef.current.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
 
-    // Calculate rotation between -8deg and +8deg
-    const rX = ((mouseY / height) - 0.5) * -16;
-    const rY = ((mouseX / width) - 0.5) * 16;
+    const rX = (mouseY / height - 0.5) * -14;
+    const rY = (mouseX / width - 0.5) * 14;
 
     setRotateX(rX);
     setRotateY(rY);
     setGlarePos({
       x: (mouseX / width) * 100,
       y: (mouseY / height) * 100,
-      opacity: 0.16,
+      opacity: 0.14,
     });
   }, []);
 
@@ -173,31 +182,27 @@ export function ProductCard({ product }: ProductCardProps) {
       : product.category?.name || "Eau De Parfum";
 
   return (
-    <div
-      style={{ perspective: "1000px" }}
-      className="relative w-full"
-    >
+    <div style={{ perspective: "1000px" }} className="relative w-full">
       <motion.div
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        viewport={{ once: true, margin: "-30px" }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
         style={{
           transformStyle: "preserve-3d",
           transform: isHovered
-            ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`
+            ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`
             : "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
           transition: isHovered
             ? "transform 0.1s ease-out"
-            : "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)",
+            : "transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)",
         }}
-        className="group relative flex flex-col rounded-2xl bg-gradient-to-b from-obsidian-900/90 to-obsidian-950/95 border border-neutral-800/80 hover:border-gold/50 shadow-luxury hover:shadow-gold-card backdrop-blur-md overflow-hidden will-change-transform"
+        className="group relative flex flex-col rounded-2xl bg-gradient-to-b from-obsidian-900/90 to-obsidian-950/95 border border-neutral-800/80 hover:border-gold/50 shadow-luxury hover:shadow-gold-card backdrop-blur-md overflow-hidden"
       >
-        {/* Dynamic Holographic Gold Light Sheen Overlay (Task 4) */}
         <div
           className="pointer-events-none absolute inset-0 z-30 rounded-2xl transition-opacity duration-300"
           style={{
@@ -205,12 +210,9 @@ export function ProductCard({ product }: ProductCardProps) {
           }}
         />
 
-        {/* Ambient Gold Border Glow */}
-        <div className="absolute inset-0 pointer-events-none rounded-2xl bg-gradient-to-tr from-gold/0 via-gold/5 to-gold/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-
-        {/* Merchandising Badges with 3D Parallax */}
+        {/* Merchandising Badges */}
         <div
-          style={{ transform: "translateZ(35px)" }}
+          style={{ transform: "translateZ(30px)" }}
           className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 items-start pointer-events-none"
         >
           {discountPercentage && (
@@ -231,23 +233,26 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
 
-        {/* Product Image Stage with 3D Depth */}
+        {/* Optimized Next.js Image */}
         <Link
           href={productUrl}
           style={{ transform: "translateZ(15px)" }}
           className="relative block w-full aspect-[4/5] overflow-hidden bg-obsidian-950"
         >
-          <img
-            src={currentImg}
-            alt={product.name}
-            onError={(e) => {
-              e.currentTarget.src = PLACEHOLDER_IMAGE;
+          <Image
+            src={imgSrc}
+            alt={`${product.name} — ${product.brand || "Maison Charcoal"} ${categoryLabel}`}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            placeholder="blur"
+            blurDataURL={LUXURY_BLUR_DATA_URL}
+            onError={() => {
+              if (imgSrc !== PLACEHOLDER_IMAGE) setImgSrc(PLACEHOLDER_IMAGE);
             }}
-            className="absolute inset-0 w-full h-full object-cover object-center transform group-hover:scale-108 transition-transform duration-700 ease-out"
+            className="object-cover object-center transform group-hover:scale-105 transition-transform duration-500 ease-out"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300" />
 
-          {/* Hover Reveal Badge */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none">
             <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-obsidian-950/85 text-gold border border-gold/40 backdrop-blur-md shadow-2xl transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
               <Eye size={13} />
@@ -280,12 +285,11 @@ export function ProductCard({ product }: ProductCardProps) {
               </h3>
             </Link>
 
-            <p className="mt-1 text-[11px] sm:text-xs text-neutral-400 line-clamp-2 leading-relaxed hidden xs:block">
+            <p className="mt-1 text-[11px] sm:text-xs text-neutral-400 line-clamp-2 leading-relaxed hidden sm:block">
               {product.description ||
                 "A masterfully blended luxury fragrance crafted with rare natural essences."}
             </p>
 
-            {/* Interactive Size Selector on Card (Task 2) */}
             {hasVariants && variants.length > 1 && (
               <div className="mt-2 sm:mt-3 flex items-center gap-1 sm:gap-1.5 flex-wrap">
                 {variants.map((v, idx) => {
@@ -314,7 +318,6 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
 
-          {/* Pricing & Quick Add Section */}
           <div className="mt-2 sm:mt-4 pt-2 sm:pt-3 border-t border-neutral-800/80 flex items-center justify-between gap-1.5 sm:gap-2">
             <div className="flex flex-col min-w-0">
               {hasDiscount ? (
@@ -353,7 +356,11 @@ export function ProductCard({ product }: ProductCardProps) {
               title={isOutOfStock ? "Out of stock" : `Add ${displaySize} to bag`}
               aria-label={`Add ${product.name} to cart`}
             >
-              {added ? <Check size={14} className="sm:w-4 sm:h-4" /> : <ShoppingBag size={14} className="sm:w-4 sm:h-4" />}
+              {added ? (
+                <Check size={14} className="sm:w-4 sm:h-4" />
+              ) : (
+                <ShoppingBag size={14} className="sm:w-4 sm:h-4" />
+              )}
             </motion.button>
           </div>
         </div>
