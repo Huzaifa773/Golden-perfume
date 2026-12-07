@@ -15,6 +15,7 @@ export interface PageHeroProps {
   badgeText: string;
   videoSrc: string;
   posterSrc?: string;
+  altText?: string;
   minHeightClass?: string;
   align?: "center" | "left";
   primaryCta?: { label: string; href: string };
@@ -29,6 +30,7 @@ export function PageHero({
   badgeText,
   videoSrc,
   posterSrc = "/images/products/p1.jpg",
+  altText,
   minHeightClass = "min-h-[48vh] sm:min-h-[56vh] lg:min-h-[62vh]",
   align = "center",
   primaryCta,
@@ -93,7 +95,12 @@ export function PageHero({
         {/* Instant LCP Fallback Poster Image */}
         <Image
           src={posterSrc}
-          alt={typeof title === "string" ? title : badgeText}
+          alt={
+            altText ||
+            (typeof title === "string"
+              ? `Maison Charcoal ${title}${highlightText ? ` ${highlightText}` : ""} Luxury Perfume Bottle`
+              : `Maison Charcoal ${badgeText} Luxury Perfume Bottle`)
+          }
           fill
           priority
           sizes="100vw"

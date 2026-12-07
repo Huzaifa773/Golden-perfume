@@ -98,6 +98,7 @@ interface BuildMetaInput {
   keywords?: string[];
   image?: string;
   noIndex?: boolean;
+  absoluteTitle?: boolean;
 }
 
 export function buildPageMetadata({
@@ -107,12 +108,13 @@ export function buildPageMetadata({
   keywords = [],
   image = "/images/products/p1.jpg",
   noIndex = false,
+  absoluteTitle = false,
 }: BuildMetaInput): Metadata {
   const canonicalUrl = `${SITE_URL}${path === "/" ? "" : path}`;
   const ogImage = image.startsWith("http") ? image : `${SITE_URL}${image}`;
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords: Array.from(new Set([...keywords, ...DEFAULT_KEYWORDS])),
     alternates: {
@@ -159,7 +161,7 @@ export function buildPageMetadata({
 export function buildOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": ["Organization", "Store"],
+    "@type": "Organization",
     name: SITE_NAME,
     alternateName: "Maison Charcoal Haute Parfumerie",
     url: SITE_URL,
@@ -169,9 +171,6 @@ export function buildOrganizationJsonLd() {
       "Buy original long-lasting perfumes, pure alcohol-free attars, Arabic oud, and luxury fragrances online in Pakistan with Cash on Delivery.",
     telephone: "+92-314-8759109",
     email: "concierge@maisoncharcoal.com",
-    priceRange: "PKR 2,500 - PKR 45,000",
-    currenciesAccepted: "PKR",
-    paymentAccepted: "Cash on Delivery, Easypaisa, JazzCash, Bank Transfer, Credit Card",
     areaServed: {
       "@type": "Country",
       name: "Pakistan",
@@ -199,6 +198,54 @@ export function buildOrganizationJsonLd() {
       areaServed: "PK",
       availableLanguage: ["English", "Urdu"],
     },
+  };
+}
+
+export function buildLocalBusinessJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": `${SITE_URL}/#localbusiness`,
+    name: `${SITE_NAME} — Luxury Perfumes & Attars Pakistan`,
+    image: `${SITE_URL}/images/products/p1.jpg`,
+    logo: `${SITE_URL}/icon.png`,
+    url: SITE_URL,
+    telephone: "+92-314-8759109",
+    email: "concierge@maisoncharcoal.com",
+    priceRange: "PKR 2,500 - PKR 45,000",
+    currenciesAccepted: "PKR",
+    paymentAccepted:
+      "Cash on Delivery, Easypaisa, JazzCash, Bank Transfer, Credit Card",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "KDA Scheme 1, Main Tipu Sultan Road",
+      addressLocality: "Karachi",
+      addressRegion: "Sindh",
+      postalCode: "75350",
+      addressCountry: "PK",
+    },
+    areaServed: [
+      { "@type": "City", name: "Karachi" },
+      { "@type": "City", name: "Lahore" },
+      { "@type": "City", name: "Islamabad" },
+      { "@type": "Country", name: "Pakistan" },
+    ],
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "11:00",
+        closes: "22:00",
+      },
+    ],
   };
 }
 

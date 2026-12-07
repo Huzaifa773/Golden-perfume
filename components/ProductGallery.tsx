@@ -42,7 +42,14 @@ export function ProductGallery({
                   : "border-neutral-800 opacity-60 hover:opacity-100 hover:border-gold/50"
               }`}
             >
-              <Image src={img.url} alt={img.altText || name} fill className="object-cover" />
+              <Image
+                src={img.url}
+                alt={img.altText || `Maison Charcoal ${name} Perfume Bottle thumbnail ${i + 1}`}
+                fill
+                loading="lazy"
+                sizes="80px"
+                className="object-cover"
+              />
             </button>
           ))}
         </div>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   User,
@@ -323,18 +324,18 @@ export default function UserDashboardPage() {
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-obsidian-950 via-obsidian-900 to-obsidian-950 border border-gold/30 shadow-2xl backdrop-blur-xl">
-          <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-full bg-gradient-to-tr from-gold-700 via-gold to-gold-400 text-obsidian-950 font-serif font-bold text-2xl flex items-center justify-center shadow-gold-glow">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="h-16 w-16 shrink-0 rounded-full bg-gradient-to-tr from-gold-700 via-gold to-gold-400 text-obsidian-950 font-serif font-bold text-2xl flex items-center justify-center shadow-gold-glow">
               {userName.charAt(0).toUpperCase()}
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold">
                 VIP Patron Salon
               </span>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ivory">
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ivory break-words">
                 {isNewUser ? "Welcome" : "Welcome back"}, {userName}
               </h1>
-              <p className="text-xs text-neutral-400 mt-0.5">
+              <p className="text-xs text-neutral-400 mt-0.5 break-all [overflow-wrap:anywhere]">
                 {userEmail} &bull; Member since 2026
               </p>
             </div>
@@ -425,37 +426,42 @@ export default function UserDashboardPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="p-6 rounded-3xl bg-obsidian-900/80 border border-neutral-800 space-y-4">
+              <div className="p-6 rounded-3xl bg-obsidian-900/80 border border-neutral-800 space-y-4 overflow-hidden">
                 <h3 className="font-serif text-lg font-bold text-ivory border-b border-neutral-800 pb-3 flex items-center gap-2">
-                  <User size={16} className="text-gold" />
+                  <User size={16} className="text-gold shrink-0" />
                   <span>Patron Profile Information</span>
                 </h3>
-                <div className="grid grid-cols-2 gap-4 text-xs">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="min-w-0 overflow-hidden">
                     <span className="text-neutral-400 block">Full Name:</span>
-                    <span className="text-ivory font-semibold">{userName}</span>
+                    <span className="text-ivory font-semibold block break-words">
+                      {userName}
+                    </span>
                   </div>
-                  <div>
+                  <div className="min-w-0 overflow-hidden">
                     <span className="text-neutral-400 block">
                       Email Address:
                     </span>
-                    <span className="text-ivory font-semibold">
+                    <span
+                      title={userEmail}
+                      className="text-ivory font-semibold block max-w-full break-all [overflow-wrap:anywhere]"
+                    >
                       {userEmail}
                     </span>
                   </div>
-                  <div>
+                  <div className="min-w-0 overflow-hidden">
                     <span className="text-neutral-400 block">
                       Phone (WhatsApp):
                     </span>
-                   <span className="text-ivory font-semibold">
-                    {session?.user?.phone || "Not provided"}
-                  </span>
+                    <span className="text-ivory font-semibold block break-words">
+                      {session?.user?.phone || "Not provided"}
+                    </span>
                   </div>
-                  <div>
+                  <div className="min-w-0 overflow-hidden">
                     <span className="text-neutral-400 block">
                       Membership Status:
                     </span>
-                    <span className="text-gold font-bold uppercase tracking-wider">
+                    <span className="text-gold font-bold uppercase tracking-wider block">
                       VIP Tier 1
                     </span>
                   </div>
@@ -571,17 +577,16 @@ export default function UserDashboardPage() {
                             className="flex items-center gap-4 bg-obsidian-950 p-3 rounded-2xl border border-neutral-800/80"
                           >
                             <div className="relative h-16 w-16 rounded-xl overflow-hidden bg-neutral-900 shrink-0">
-                              <img
+                              <Image
                                 src={
                                   item.image ||
                                   "/images/products/placeholder.jpg"
                                 }
-                                alt={item.name}
-                                onError={(e) => {
-                                  e.currentTarget.src =
-                                    "/images/products/placeholder.jpg";
-                                }}
-                                className="absolute inset-0 w-full h-full object-cover"
+                                alt={`Maison Charcoal ${item.name} Perfume Bottle`}
+                                fill
+                                loading="lazy"
+                                sizes="64px"
+                                className="object-cover"
                               />
                             </div>
 

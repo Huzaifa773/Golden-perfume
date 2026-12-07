@@ -241,8 +241,9 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           <Image
             src={imgSrc}
-            alt={`${product.name} — ${product.brand || "Maison Charcoal"} ${categoryLabel}`}
+            alt={`Maison Charcoal ${product.name} Luxury ${categoryLabel} Perfume Bottle`}
             fill
+            loading="lazy"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             placeholder="blur"
             blurDataURL={LUXURY_BLUR_DATA_URL}

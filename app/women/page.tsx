@@ -9,9 +9,9 @@ import { buildPageMetadata, buildBreadcrumbJsonLd } from "@/lib/seo";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Women's Royal Fragrances | Luxury Floral & Oriental Perfumes",
+  title: "Buy Women's Perfumes in Pakistan",
   description:
-    "Enchanting, radiant, and poetic blends infused with rare Taif rose absolute, sambac jasmine, Florentine iris, and warm Madagascar vanilla.",
+    "Shop Women's Royal Fragrances with Taif rose, jasmine, Florentine iris & Madagascar vanilla. Express delivery across Karachi, Lahore & Islamabad. Order today!",
   path: "/women",
   image: "/images/products/p3.jpg",
 });
@@ -37,7 +37,7 @@ export default async function WomenPage() {
         badgeText="Haute Parfumerie Féminine"
         title="Women's Royal"
         highlightText="Fragrances"
-        subtitle="Enchanting, radiant, and poetic blends infused with rare Taif rose absolute, sambac jasmine, Florentine iris, warm Madagascar vanilla, and white musks."
+        subtitle="Experience Women's Royal Fragrances infused with rare Taif rose absolute, sambac jasmine, Florentine iris, warm Madagascar vanilla, and white musks."
         videoSrc="/videos/hero-women.mp4"
         posterSrc="/images/products/p3.jpg"
       />

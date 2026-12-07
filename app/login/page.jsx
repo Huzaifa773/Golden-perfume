@@ -1,18 +1,32 @@
 // app/login/page.jsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { getSession, signIn, useSession } from "next-auth/react";
 import { motion } from "framer-motion";
 import { Mail, Lock, ArrowRight } from "lucide-react";
 import { alertError, alertToast } from "@/lib/alerts";
 
 export default function LoginPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // If user is already authenticated, route immediately by role
+  useEffect(() => {
+    if (status === "authenticated" && session?.user) {
+      const isAdmin =
+        session.user.role?.toLowerCase() === "admin" ||
+        Boolean(session.user.isAdmin);
+      router.replace(isAdmin ? "/admin" : "/dashboard");
+    }
+  }, [status, session, router]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -30,20 +44,22 @@ export default function LoginPage() {
         throw new Error(res.error || "Invalid email or password.");
       }
 
+      // Fetch verified session to read the authoritative database role
+      const freshSession = await getSession();
+      const role = freshSession?.user?.role?.toLowerCase();
+      const isAdmin = role === "admin" || Boolean(freshSession?.user?.isAdmin);
+
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(
+          "mc_dashboard_view",
+          isAdmin ? "admin" : "user"
+        );
+      }
+
       alertToast("Welcome back to Maison Charcoal", "success");
 
-      // Wait for session cookie to be set
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      // Force full page reload for redirect
-      if (
-        email.toLowerCase() === "huzaifa2409e@aptechorangi.com" ||
-        email.toLowerCase().includes("admin")
-      ) {
-        window.location.href = "/admin";
-      } else {
-        window.location.href = "/dashboard";
-      }
+      // Redirect based on role (admin -> /admin, normal user -> /dashboard)
+      window.location.href = isAdmin ? "/admin" : "/dashboard";
     } catch (err) {
       setError(err.message || "Failed to sign in.");
       alertError(

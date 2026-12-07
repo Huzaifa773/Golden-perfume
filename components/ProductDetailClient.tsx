@@ -244,8 +244,9 @@ export function ProductDetailClient({
                   >
                     <Image
                       src={imgUrl}
-                      alt={`${product.name} angle ${idx + 1}`}
+                      alt={`Maison Charcoal ${product.name} Perfume Bottle view ${idx + 1}`}
                       fill
+                      loading="lazy"
                       sizes="80px"
                       className="object-cover object-center"
                     />

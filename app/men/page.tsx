@@ -9,9 +9,9 @@ import { buildPageMetadata, buildBreadcrumbJsonLd } from "@/lib/seo";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Men's Royal Fragrances | Long-Lasting Perfumes in Pakistan",
+  title: "Buy Men's Perfumes in Pakistan",
   description:
-    "Commanding masculine extraits formulated with Italian smoked leather, aged Assam agarwood, Haitian vetiver, and black saffron. Express delivery across Pakistan.",
+    "Shop Men's Royal Fragrances with smoked leather, Assam agarwood & black saffron. Fast delivery across Karachi, Lahore, Islamabad & Pakistan. Order today!",
   path: "/men",
   image: "/images/products/p2.jpg",
 });
@@ -37,7 +37,7 @@ export default async function MenPage() {
         badgeText="Gentleman's Reserve"
         title="Men's Royal"
         highlightText="Fragrances"
-        subtitle="Commanding, dark, and sophisticated accords formulated with Italian smoked leather, aged Assam agarwood, Haitian vetiver, and black saffron."
+        subtitle="Discover Men's Royal Fragrances formulated with Italian smoked leather, aged Assam agarwood, Haitian vetiver, and black saffron for lasting distinction."
         videoSrc="/videos/hero-men.mp4"
         posterSrc="/images/products/p2.jpg"
       />

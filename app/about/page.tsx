@@ -29,7 +29,7 @@ export default function AboutPage() {
         badgeText="Maison Charcoal Haute Parfumerie"
         title="Our Heritage"
         highlightText="& Artisanal Craft"
-        subtitle="From the sun-drenched flower fields of Grasse to the ancient agarwood forests of Cambodia and Assam, Maison Charcoal creates timeless fragrances for individuals who refuse the ordinary."
+        subtitle="Explore Our Heritage & Artisanal Craft — from the flower fields of Grasse to the agarwood forests of Cambodia, Maison Charcoal creates timeless fragrances."
         videoSrc="/videos/hero-about.mp4"
         posterSrc="/images/products/p6.jpg"
       />

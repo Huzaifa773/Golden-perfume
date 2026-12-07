@@ -29,7 +29,7 @@ export default function ContactPage() {
         badgeText="Haute Parfumerie Concierge"
         title="Connect With Our"
         highlightText="Master Perfumers"
-        subtitle="Whether inquiring about bespoke bridal formulations, Cambodian oud vintages, or private corporate gifts, our concierge is at your service."
+        subtitle="Connect with our Master Perfumers for bespoke bridal formulations, Cambodian oud vintages, or private corporate gifts across Pakistan."
         videoSrc="/videos/hero-contact.mp4"
         posterSrc="/images/products/p7.jpg"
       />

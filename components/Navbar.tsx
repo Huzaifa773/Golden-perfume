@@ -1,7 +1,7 @@
 // components/Navbar.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -12,12 +12,14 @@ import {
   Menu,
   X,
   LayoutDashboard,
+  ShieldCheck,
   LogOut,
   Sparkles,
   Phone,
   ChevronDown,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { useDashboardMode } from "@/lib/dashboard-context";
 
 const NAV_LINKS = [
   { name: "Home", href: "/" },
@@ -31,6 +33,8 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const { data: session, status } = useSession();
+  const { activeView, isAdmin, switchToUserDashboard, switchToAdminPanel } =
+    useDashboardMode();
   const pathname = usePathname();
   const router = useRouter();
   const { totalCount } = useCart();
@@ -39,6 +43,7 @@ export function Navbar() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -53,6 +58,29 @@ export function Navbar() {
     setMobileOpen(false);
     setAccountOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target as Node)
+      ) {
+        setAccountOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAccountOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -149,11 +177,14 @@ export function Navbar() {
               )}
             </Link>
 
-            {/* Authentication Section (Public Storefront — Admin link hidden from public navbar) */}
+            {/* Authentication Section — Persistent Dual Access Dropdown for Admin & User */}
             {status === "authenticated" ? (
-              <div className="relative">
+              <div ref={accountMenuRef} className="relative">
                 <button
-                  onClick={() => setAccountOpen(!accountOpen)}
+                  type="button"
+                  onClick={() => setAccountOpen((prev) => !prev)}
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
                   className="flex items-center gap-2 py-1 px-2.5 rounded-full border border-gold/40 hover:border-gold bg-obsidian-950/70 hover:bg-gold/10 transition-all duration-200 text-xs text-ivory"
                 >
                   <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-gold-700 via-gold to-gold-400 text-obsidian-950 font-bold flex items-center justify-center text-xs shadow-gold-glow">
@@ -162,37 +193,93 @@ export function Navbar() {
                   <span className="hidden sm:inline font-medium text-gold truncate max-w-[120px]">
                     {session.user?.name || "My Account"}
                   </span>
-                  <ChevronDown size={14} className="text-neutral-400" />
+                  {isAdmin && (
+                    <span className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[9px] font-bold uppercase tracking-wider text-amber-300">
+                      Admin
+                    </span>
+                  )}
+                  <ChevronDown
+                    size={14}
+                    className={`text-neutral-400 transition-transform duration-200 ${
+                      accountOpen ? "rotate-180 text-gold" : ""
+                    }`}
+                  />
                 </button>
 
                 <AnimatePresence>
                   {accountOpen && (
                     <motion.div
+                      role="menu"
                       initial={{ opacity: 0, y: 10, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-2 w-56 rounded-xl bg-obsidian-950 border border-gold/30 shadow-2xl p-2 z-50 backdrop-blur-xl"
+                      className="absolute right-0 mt-2 w-60 rounded-xl bg-obsidian-950 border border-gold/30 shadow-2xl p-2 z-50 backdrop-blur-xl"
                     >
                       <div className="px-3 py-2 border-b border-neutral-800 text-xs">
-                        <p className="text-neutral-400">Signed in as</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-neutral-400">Signed in as</p>
+                          {isAdmin && (
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                              Admin
+                            </span>
+                          )}
+                        </div>
                         <p className="text-ivory font-semibold truncate">{session.user?.name}</p>
-                        <p className="text-[11px] text-gold/80 truncate">{session.user?.email}</p>
+                        <p className="text-[11px] text-gold/80 break-all">{session.user?.email}</p>
                       </div>
 
-                      <div className="py-1">
+                      <div className="py-1 space-y-1">
                         <Link
                           href="/dashboard"
-                          onClick={() => setAccountOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-neutral-300 hover:text-gold hover:bg-gold/10 transition-colors"
+                          role="menuitem"
+                          onClick={() => {
+                            switchToUserDashboard();
+                            setAccountOpen(false);
+                          }}
+                          className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors ${
+                            pathname.startsWith("/dashboard") || (!isAdmin && activeView === "user")
+                              ? "bg-gold/15 text-gold font-semibold border border-gold/30"
+                              : "text-neutral-300 hover:text-gold hover:bg-gold/10"
+                          }`}
                         >
-                          <LayoutDashboard size={14} className="text-gold" />
-                          <span>My Account &amp; Orders</span>
+                          <span className="flex items-center gap-2.5">
+                            <LayoutDashboard size={14} className="text-gold" />
+                            <span>User Dashboard</span>
+                          </span>
+                          {pathname.startsWith("/dashboard") && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                          )}
                         </Link>
+
+                        {isAdmin && (
+                          <Link
+                            href="/admin"
+                            role="menuitem"
+                            onClick={() => {
+                              switchToAdminPanel();
+                              setAccountOpen(false);
+                            }}
+                            className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors ${
+                              pathname.startsWith("/admin")
+                                ? "bg-amber-500/15 text-amber-300 font-semibold border border-amber-400/30"
+                                : "text-neutral-300 hover:text-amber-300 hover:bg-amber-500/10"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <ShieldCheck size={14} className="text-amber-400" />
+                              <span>Admin Panel</span>
+                            </span>
+                            {pathname.startsWith("/admin") && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                            )}
+                          </Link>
+                        )}
                       </div>
 
                       <div className="pt-1 border-t border-neutral-800">
                         <button
+                          type="button"
                           onClick={() => {
                             setAccountOpen(false);
                             signOut({ callbackUrl: "/" });
@@ -360,11 +447,26 @@ export function Navbar() {
                     </div>
                     <Link
                       href="/dashboard"
-                      onClick={() => setMobileOpen(false)}
+                      onClick={() => {
+                        switchToUserDashboard();
+                        setMobileOpen(false);
+                      }}
                       className="block text-center py-2 rounded-lg text-xs font-semibold bg-gold/20 text-gold border border-gold/40"
                     >
-                      My Account &amp; Orders
+                      User Dashboard
                     </Link>
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={() => {
+                          switchToAdminPanel();
+                          setMobileOpen(false);
+                        }}
+                        className="block text-center py-2 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40"
+                      >
+                        Admin Panel
+                      </Link>
+                    )}
                     <button
                       onClick={() => {
                         setMobileOpen(false);

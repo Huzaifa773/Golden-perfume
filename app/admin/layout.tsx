@@ -71,8 +71,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         {/* Bottom Actions */}
         <div className="p-4 border-t border-neutral-800 space-y-2">
           <Link
+            href="/dashboard"
+            className="flex items-center justify-between rounded-xl border border-gold/30 bg-gold/10 px-3.5 py-2.5 text-xs font-medium text-gold hover:bg-gold/20 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <LayoutDashboard size={14} /> User Dashboard (Shop/Order)
+            </span>
+          </Link>
+
+          <Link
             href="/"
-            target="_blank"
             className="flex items-center justify-between rounded-xl border border-neutral-800 bg-obsidian-800/80 px-3.5 py-2.5 text-xs font-medium text-neutral-300 hover:border-gold hover:text-gold transition-colors"
           >
             <span className="flex items-center gap-2">
@@ -81,7 +89,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <ExternalLink size={12} className="text-neutral-500" />
           </Link>
 
-          <div className="px-2 pt-1 text-[10px] text-neutral-500 truncate">
+          <div className="px-2 pt-1 text-[10px] text-neutral-500 break-all">
             Logged in as {session.user.email}
           </div>
         </div>

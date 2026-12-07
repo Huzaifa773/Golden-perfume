@@ -116,8 +116,9 @@ export function HomeClient({
             >
               <Image
                 src={cat.image}
-                alt={`${cat.title} — Maison Charcoal Collection`}
+                alt={`Maison Charcoal ${cat.title} Luxury Perfume Bottle`}
                 fill
+                loading="lazy"
                 sizes="(max-width: 640px) 50vw, 25vw"
                 placeholder="blur"
                 blurDataURL={LUXURY_BLUR_DATA_URL}
@@ -188,8 +189,9 @@ export function HomeClient({
             <div className="relative h-[420px] sm:h-[480px] w-full rounded-2xl overflow-hidden border border-gold/40 shadow-2xl">
               <Image
                 src="/images/products/p6.jpg"
-                alt="Master perfumer crafting luxury Maison Charcoal fragrances"
+                alt="Maison Charcoal Luxury Oud Perfume Bottle Craftsmanship"
                 fill
+                loading="lazy"
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 placeholder="blur"
                 blurDataURL={LUXURY_BLUR_DATA_URL}

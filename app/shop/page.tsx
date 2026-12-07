@@ -34,10 +34,10 @@ export async function generateMetadata({
 
   const selected = categoryTitles[category];
   return buildPageMetadata({
-    title: selected?.title || "Shop All Luxury Fragrances & Pure Attars",
+    title: selected?.title || "Shop All Luxury Perfumes & Attars",
     description:
       selected?.desc ||
-      "Explore Maison Charcoal's complete collection of French extraits de parfum, pure alcohol-free attars, and vintage Cambodian oud flacons across Pakistan.",
+      "Shop all luxury perfumes, pure attars & aged Cambodian oud at Maison Charcoal. Express delivery across Karachi, Lahore, Islamabad & Pakistan. Order today!",
     path: category !== "all" ? `/shop?category=${encodeURIComponent(category)}` : "/shop",
     image: "/images/products/p5.jpg",
   });
@@ -67,7 +67,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         badgeText="The Master Catalog"
         title="All Luxury Fragrances"
         highlightText="& Pure Attars"
-        subtitle="Explore our complete collection of haute parfumerie bottles, pure hydro-distilled attar oils, and vintage Cambodian oud flacons."
+        subtitle="Explore all luxury fragrances & pure attars in our Maison Charcoal boutique, featuring French extraits de parfum and vintage Cambodian oud flacons."
         videoSrc="/videos/hero-shop.mp4"
         posterSrc="/images/products/p5.jpg"
       />
