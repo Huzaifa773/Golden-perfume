@@ -512,6 +512,32 @@ export function ProductDetailClient({
             </div>
           </section>
         )}
+
+        {/* Contextual Internal Category Links for Crawl Depth & Authority */}
+        <section className="mt-16 pt-10 border-t border-neutral-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-400">
+          <span>Explore more curated Maison Charcoal boutiques in Pakistan:</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/shop" className="text-gold hover:underline">
+              All Luxury Perfumes
+            </Link>
+            <span>&bull;</span>
+            <Link href="/men" className="text-gold hover:underline">
+              Men&apos;s Fragrances
+            </Link>
+            <span>&bull;</span>
+            <Link href="/women" className="text-gold hover:underline">
+              Women&apos;s Fragrances
+            </Link>
+            <span>&bull;</span>
+            <Link href="/attar" className="text-gold hover:underline">
+              Pure Attars &amp; Aged Oud
+            </Link>
+            <span>&bull;</span>
+            <Link href="/quiz" className="text-gold hover:underline">
+              Scent Finder Quiz
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

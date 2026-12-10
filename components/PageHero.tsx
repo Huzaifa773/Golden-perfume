@@ -155,11 +155,11 @@ export function PageHero({
         }`}
       >
         <div className={isCentered ? "max-w-4xl flex flex-col items-center" : "max-w-3xl"}>
-          {/* Animated Luxury Badge */}
+          {/* Animated Luxury Badge — initial={false} ensures SSR/mobile snapshot visibility */}
           <motion.div
-            initial={{ opacity: 0, y: -14 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-obsidian-950/75 border border-gold/40 text-gold text-[10px] sm:text-xs font-semibold tracking-[0.22em] uppercase shadow-gold-glow backdrop-blur-md mb-5"
           >
             <Sparkles size={13} className="text-gold shrink-0" />
@@ -168,9 +168,9 @@ export function PageHero({
 
           {/* Semantic Page H1 */}
           <motion.h1
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-ivory leading-[1.12] drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]"
           >
             {title}
@@ -184,11 +184,11 @@ export function PageHero({
             )}
           </motion.h1>
 
-          {/* Animated Subtitle */}
+          {/* Subtitle */}
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={`mt-4 sm:mt-6 text-xs sm:text-sm md:text-base text-neutral-200/95 font-light leading-relaxed ${
               isCentered ? "max-w-2xl mx-auto" : "max-w-xl"
             }`}
@@ -199,9 +199,9 @@ export function PageHero({
           {/* Optional CTAs */}
           {(primaryCta || secondaryCta) && (
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               className={`mt-8 flex flex-wrap items-center gap-3 sm:gap-4 ${
                 isCentered ? "justify-center" : "justify-start"
               }`}
@@ -231,9 +231,9 @@ export function PageHero({
           {/* Optional Metrics / Custom Slot */}
           {children && (
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               className="w-full"
             >
               {children}

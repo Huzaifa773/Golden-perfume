@@ -71,23 +71,35 @@ export const DEFAULT_KEYWORDS: string[] = [
 export const HOME_FAQS = [
   {
     q: "Which is the best long lasting perfume in Pakistan?",
-    a: "Maison Charcoal Extraits de Parfum (35% oil concentration) and pure non-alcoholic attars last 18 to 48+ hours on skin and garments, engineered specifically for Pakistan's climate.",
+    a: "Maison Charcoal Extraits de Parfum (35% pure oil concentration) and non-alcoholic attars last 18 to 48+ hours on skin and garments. Every blend is macerated for 90 days and specifically engineered to hold its sillage in Pakistan's warm coastal and continental climate.",
   },
   {
     q: "How can I buy original luxury perfume and attar online in Pakistan?",
-    a: "Order directly from Maison Charcoal with Cash on Delivery (COD), Easypaisa, JazzCash, or Bank Transfer across Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan, and 200+ cities.",
+    a: "You can order directly from Maison Charcoal online with Cash on Delivery (COD), Easypaisa, JazzCash, or Bank Transfer. We deliver insured, wax-sealed flacons across Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, and 200+ cities nationwide.",
   },
   {
     q: "Are Maison Charcoal attars 100% pure and alcohol-free?",
-    a: "Yes. All our attars and Cambodian Oud oils are 100% alcohol-free, hydro-distilled using traditional Deg-Bapka methods with zero synthetic extenders.",
+    a: "Yes. All our attars and aged Cambodian Oud oils are 100% alcohol-free and hydro-distilled in traditional copper degs without synthetic dipropylene glycol extenders, making them skin-safe and ideal for daily wear and prayer.",
+  },
+  {
+    q: "What is the difference between Eau de Parfum, Extrait de Parfum, and Pure Attar?",
+    a: "Eau de Parfum typically holds 15% to 20% fragrance oil, whereas Extrait de Parfum contains 30% to 40% aromatic essence for deeper projection and longevity. Pure Attar is a 100% concentrated oil-based perfume free of ethanol that unfolds gradually with body warmth.",
   },
   {
     q: "What are perfume prices and delivery charges in Pakistan?",
-    a: "Our luxury perfumes and pure attars start at affordable everyday prices with complimentary VIP delivery across Pakistan on orders above PKR 15,000, dispatched within 24 hours.",
+    a: "Maison Charcoal offers artisanal luxury perfumes and pure attars starting from accessible everyday discovery sizes up to collector 100ml flacons. Orders above PKR 15,000 qualify for complimentary VIP express delivery anywhere in Pakistan within 24 to 72 hours.",
+  },
+  {
+    q: "Do you offer Cash on Delivery and express shipping in Karachi, Lahore, and Islamabad?",
+    a: "Yes. Orders in Karachi are typically delivered within 24 hours, while Lahore, Islamabad, Rawalpindi, and other major cities receive insured courier delivery within 2 to 3 business days with zero advance payment required on COD.",
   },
   {
     q: "Do you have physical perfume salons in Karachi and Islamabad?",
-    a: "Yes, visit our flagship salon at KDA Scheme 1, Tipu Sultan Road, Karachi, or our consultation lounge at F-7 Markaz, Jinnah Super, Islamabad.",
+    a: "Yes, you can visit our flagship salon at KDA Scheme 1, Main Tipu Sultan Road in Karachi, or our private consultation lounge at F-7 Markaz, Jinnah Super in Islamabad to sample our extraits and vintage oud oils in person.",
+  },
+  {
+    q: "How should I store my luxury perfume or oud attar in warm weather?",
+    a: "Keep your Maison Charcoal bottles and attar vials upright in a cool, dark wardrobe or drawer away from direct sunlight and bathroom humidity. Proper storage preserves delicate top notes and deepens aged oud and amber accords for years.",
   },
 ];
 

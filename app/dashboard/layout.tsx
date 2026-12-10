@@ -110,7 +110,7 @@ export default async function DashboardLayout({
               )}
 
               <Link
-                href="/products"
+                href="/shop"
                 className="flex items-center gap-3.5 rounded-xl px-4 py-3 text-xs md:text-sm font-medium text-neutral-400 transition-all duration-200 hover:text-gold"
               >
                 <ArrowLeft size={16} />

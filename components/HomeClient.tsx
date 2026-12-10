@@ -12,6 +12,10 @@ import {
   Droplets,
   Star,
   CheckCircle2,
+  ShieldCheck,
+  Truck,
+  Award,
+  Compass,
 } from "lucide-react";
 import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { LUXURY_BLUR_DATA_URL } from "@/lib/image-blur";
@@ -107,10 +111,9 @@ export function HomeClient({
           {CATEGORIES.map((cat, idx) => (
             <motion.div
               key={cat.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.4, delay: idx * 0.06 }}
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
               whileHover={{ y: -6 }}
               className="group relative rounded-2xl overflow-hidden border border-neutral-800 hover:border-gold/60 shadow-luxury hover:shadow-gold-card transition-all duration-500 aspect-[3/4] flex flex-col justify-end p-3.5 sm:p-6"
             >
@@ -201,9 +204,8 @@ export function HomeClient({
             </div>
 
             <motion.div
-              initial={{ opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              initial={false}
+              animate={{ opacity: 1, x: 0 }}
               className="mt-4 sm:mt-0 sm:absolute sm:bottom-6 sm:right-6 bg-obsidian-900/95 border border-gold/40 p-5 rounded-2xl backdrop-blur-xl shadow-gold-card sm:max-w-xs"
             >
               <div className="flex items-center gap-2 text-gold mb-1">
@@ -365,10 +367,9 @@ export function HomeClient({
             {TESTIMONIALS.map((t, idx) => (
               <motion.div
                 key={t.author}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.1 }}
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
                 className="p-6 rounded-2xl bg-obsidian-950/80 border border-neutral-800 hover:border-gold/40 shadow-luxury flex flex-col justify-between"
               >
                 <div>
@@ -395,7 +396,176 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* 7. FAQ SECTION (SEO + Patron Guidance) */}
+      {/* 7. WHY CHOOSE MAISON CHARCOAL? (Editorial Authority & Trust) */}
+      <section className="py-16 sm:py-20 px-4 md:px-8 max-w-7xl mx-auto border-t border-neutral-800">
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">
+            The Maison Charcoal Standard
+          </span>
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-ivory mt-2">
+            Why Choose Maison Charcoal for Luxury Perfumes in Pakistan?
+          </h2>
+          <p className="text-xs sm:text-sm text-neutral-300 mt-3 leading-relaxed">
+            Finding an authentic, long-lasting luxury fragrance in Pakistan often means choosing between overpriced designer imports and fleeting synthetic imitations. Maison Charcoal bridges that divide by formulating high-concentration extraits de parfum and pure botanical oils tailored specifically for South Asian warmth and humidity.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="p-6 rounded-2xl bg-obsidian-900/75 border border-neutral-800 space-y-2.5">
+            <Award size={22} className="text-gold" />
+            <h3 className="font-serif text-lg font-bold text-ivory">35% Extrait Concentration</h3>
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              While mainstream Eau de Toilette bottles fade within three hours, our extraits carry a 30% to 35% aromatic oil load. Just two sprays deliver confident office-to-evening projection for 18 to 24 hours on skin and days on fabric.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-obsidian-900/75 border border-neutral-800 space-y-2.5">
+            <Droplets size={22} className="text-gold" />
+            <h3 className="font-serif text-lg font-bold text-ivory">100% Pure Non-Alcoholic Oils</h3>
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              Our traditional{" "}
+              <Link href="/attar" className="text-gold underline hover:text-gold-200">
+                pure alcohol-free attars and oud oils
+              </Link>{" "}
+              are distilled using time-honored copper Deg-Bapka techniques with zero ethanol or harsh chemical fillers, making them gentle on sensitive skin.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-obsidian-900/75 border border-neutral-800 space-y-2.5">
+            <ShieldCheck size={22} className="text-gold" />
+            <h3 className="font-serif text-lg font-bold text-ivory">90-Day Slow Maceration</h3>
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              Every small-batch blend is aged in dark glass vessels for up to 90 days before bottling. Maceration rounds off sharp top alcohols and lets woods, resins, and florals marry into a smooth, velvety scent trail.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-obsidian-900/75 border border-neutral-800 space-y-2.5">
+            <Truck size={22} className="text-gold" />
+            <h3 className="font-serif text-lg font-bold text-ivory">VIP Delivery &amp; Local Payments</h3>
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              Shop securely in PKR with Cash on Delivery, Easypaisa, JazzCash, or Bank Transfer. Enjoy next-day dispatch across Karachi, Lahore, Islamabad, Rawalpindi, and over 200 cities nationwide.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. OUR RARE INGREDIENTS & BESPOKE CURATION */}
+      <section className="py-16 sm:py-20 bg-obsidian-900/40 border-t border-neutral-800">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 space-y-4">
+            <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">
+              Botanical Provenance
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-ivory leading-tight">
+              Our Rare Ingredients &amp; Artisanal Sourcing
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+              True perfumery begins with uncompromised raw essences. Rather than relying on generic aroma chemicals, our master perfumers source harvest-dated oils from heritage growers across Provence, Taif, Mysore, and Southeast Asia.
+            </p>
+            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+              Whether you prefer smoky woods from our{" "}
+              <Link href="/men" className="text-gold underline hover:text-gold-200">
+                men&apos;s royal fragrance reserve
+              </Link>
+              , radiant florals from our{" "}
+              <Link href="/women" className="text-gold underline hover:text-gold-200">
+                women&apos;s haute parfumerie line
+              </Link>
+              , or vintage{" "}
+              <Link href="/attar" className="text-gold underline hover:text-gold-200">
+                aged Cambodian oud
+              </Link>
+              , each ingredient leaves an unmistakable signature.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                href="/quiz"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold text-obsidian-950 font-bold text-xs uppercase tracking-wider hover:brightness-110 transition-all"
+              >
+                <Compass size={14} />
+                <span>Take Scent Finder Quiz</span>
+              </Link>
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold/50 text-gold font-semibold text-xs uppercase tracking-wider hover:bg-gold/10 transition-all"
+              >
+                <span>Browse All Fragrances</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                name: "Aged Cambodian Agarwood (Oud)",
+                origin: "Koh Kong & Pursat Forests",
+                detail:
+                  "Dark, resinous, and subtly sweet with dried-fig and warm leather facets. Distilled from naturally resin-rich heartwood aged over 12 years for ceremonial depth.",
+              },
+              {
+                name: "Taif Rose Damascena",
+                origin: "High-Altitude Taif Mountains",
+                detail:
+                  "Hand-harvested at dawn before the desert sun evaporates its honeyed petals. Delivers lush floral radiance without powdery heaviness in warm Pakistani summers.",
+              },
+              {
+                name: "Mysore Sandalwood & Saffron",
+                origin: "Southern India & Kashmir",
+                detail:
+                  "Creamy, lactonic sandalwood heartwood paired with crimson saffron threads to anchor spicy leather and ambergris compositions on skin.",
+              },
+              {
+                name: "Calabrian Bergamot & White Musk",
+                origin: "Southern Italy & Grasse",
+                detail:
+                  "Sun-ripened citrus zest opens our signature extraits with crisp brilliance before settling into skin-hugging musks, Madagascar vanilla, and golden labdanum.",
+              },
+            ].map((ing) => (
+              <div
+                key={ing.name}
+                className="p-5 rounded-2xl bg-obsidian-950/90 border border-neutral-800 hover:border-gold/40 transition-colors space-y-2"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gold block">
+                  {ing.origin}
+                </span>
+                <h3 className="font-serif text-base font-bold text-ivory">{ing.name}</h3>
+                <p className="text-xs text-neutral-400 leading-relaxed">{ing.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. NATIONWIDE GUIDE: KARACHI, LAHORE & ISLAMABAD */}
+      <section className="py-16 sm:py-20 px-4 md:px-8 max-w-7xl mx-auto border-t border-neutral-800">
+        <div className="rounded-3xl bg-gradient-to-br from-obsidian-900 via-obsidian-950 to-obsidian-900 border border-gold/25 p-6 sm:p-10 space-y-6">
+          <div className="max-w-3xl space-y-3">
+            <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">
+              Pakistan Fragrance Concierge
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ivory">
+              Express Perfume Delivery Across Karachi, Lahore, Islamabad &amp; Nationwide
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+              Whether you are shopping for a signature wedding gift box in Lahore, a boardroom-ready leather extrait in Karachi, or ceremonial pure attar in Islamabad, every Maison Charcoal order is hand-inspected, velvet-boxed, and wax-sealed with two complimentary discovery vials so you can sample before breaking the seal.
+            </p>
+            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+              Need help selecting a bespoke gift or corporate trousseau? Explore our{" "}
+              <Link href="/about" className="text-gold underline hover:text-gold-200">
+                artisanal heritage story
+              </Link>{" "}
+              or{" "}
+              <Link href="/contact" className="text-gold underline hover:text-gold-200">
+                speak directly with our fragrance concierge
+              </Link>{" "}
+              for personalized recommendations across Pakistan.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. FAQ SECTION (SEO + Patron Guidance) */}
       <section className="py-16 sm:py-20 px-4 md:px-8 max-w-4xl mx-auto border-t border-neutral-800">
         <div className="text-center mb-10">
           <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">
@@ -426,7 +596,7 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* 8. LAZY-LOADED VIP NEWSLETTER */}
+      {/* 11. LAZY-LOADED VIP NEWSLETTER */}
       <NewsletterSection />
     </>
   );

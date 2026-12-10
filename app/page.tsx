@@ -10,6 +10,7 @@ import {
   buildOrganizationJsonLd,
   buildLocalBusinessJsonLd,
   buildProductJsonLd,
+  buildBreadcrumbJsonLd,
   buildWebsiteSearchJsonLd,
   buildFaqJsonLd,
 } from "@/lib/seo";
@@ -35,6 +36,7 @@ export default async function HomePage() {
         data={[
           buildOrganizationJsonLd(),
           buildLocalBusinessJsonLd(),
+          buildBreadcrumbJsonLd([{ name: "Home", url: "/" }]),
           buildWebsiteSearchJsonLd(),
           buildFaqJsonLd(),
           ...schemaProducts.map((p) =>

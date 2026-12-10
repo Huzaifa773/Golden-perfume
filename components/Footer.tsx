@@ -102,17 +102,22 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/orders" className="text-neutral-400 hover:text-gold transition-colors">
+                <Link href="/quiz" className="text-neutral-400 hover:text-gold transition-colors">
+                  Scent Finder Quiz
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop" className="text-neutral-400 hover:text-gold transition-colors">
+                  Shop Full Collection
+                </Link>
+              </li>
+              <li>
+                <Link href="/dashboard/orders" rel="nofollow" className="text-neutral-400 hover:text-gold transition-colors">
                   My Orders &amp; Account
                 </Link>
               </li>
               <li>
-                <Link href="/signup" className="text-neutral-400 hover:text-gold transition-colors">
-                  Join VIP Scent Club
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="text-neutral-400 hover:text-gold transition-colors">
+                <Link href="/login" rel="nofollow" className="text-neutral-400 hover:text-gold transition-colors">
                   Account Login
                 </Link>
               </li>

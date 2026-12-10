@@ -36,6 +36,21 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "www.maisoncharcoal.com",
+          },
+        ],
+        destination: "https://maisoncharcoal.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
