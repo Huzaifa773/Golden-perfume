@@ -38,7 +38,6 @@ export default async function AttarPage() {
         title="Royal Attar &"
         highlightText="Aged Cambodian Oud"
         subtitle="Shop Royal Attar & Aged Cambodian Oud hydro-distilled concentrated oils crafted with Taif rose, Mysore sandalwood, and vintage agarwood lasting 48 hours."
-        videoSrc="/videos/hero-attar.mp4"
         posterSrc="/images/products/p4.jpg"
       />
 

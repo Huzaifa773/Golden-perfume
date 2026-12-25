@@ -24,6 +24,7 @@ import { addToCart } from "@/lib/cart";
 import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { alertAddToCart, alertToast } from "@/lib/alerts";
 import { LUXURY_BLUR_DATA_URL } from "@/lib/image-blur";
+import { getCategoryHref } from "@/lib/seo";
 
 const ProductReviews = dynamic(
   () => import("@/components/ProductReviews").then((m) => m.ProductReviews),
@@ -177,25 +178,39 @@ export function ProductDetailClient({
     <div className="min-h-screen bg-obsidian-950 text-neutral-100 py-6 sm:py-10 px-3 sm:px-4 md:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb */}
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs text-neutral-400 mb-6 sm:mb-8 overflow-x-auto whitespace-nowrap"
-        >
-          <Link href="/" className="hover:text-gold transition-colors">
-            Home
-          </Link>
-          <ChevronRight size={12} className="text-neutral-600" />
-          <Link href="/shop" className="hover:text-gold transition-colors">
-            Boutique
-          </Link>
-          <ChevronRight size={12} className="text-neutral-600" />
-          <span className="text-gold capitalize">
-            {product.categoryName || product.category || "Perfume"}
-          </span>
-          <ChevronRight size={12} className="text-neutral-600" />
-          <span className="text-ivory font-medium truncate max-w-[220px]">
-            {product.name}
-          </span>
+        <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8">
+          <ol className="flex items-center gap-2 text-xs text-neutral-400 overflow-x-auto whitespace-nowrap">
+            <li>
+              <Link href="/" className="hover:text-gold transition-colors">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight size={12} className="text-neutral-600" />
+            </li>
+            <li>
+              <Link href="/shop" className="hover:text-gold transition-colors">
+                Boutique
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight size={12} className="text-neutral-600" />
+            </li>
+            <li>
+              <Link
+                href={getCategoryHref(product.categoryName || product.category)}
+                className="text-gold hover:underline capitalize"
+              >
+                {product.categoryName || product.category || "Perfume"}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight size={12} className="text-neutral-600" />
+            </li>
+            <li aria-current="page" className="text-ivory font-medium truncate max-w-[220px]">
+              {product.name}
+            </li>
+          </ol>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
@@ -210,9 +225,11 @@ export function ProductDetailClient({
             >
               <Image
                 src={images[activeImgIdx] || images[0]}
-                alt={`Buy ${product.name} Luxury Perfume in Pakistan — ${product.brand || "Maison Charcoal"}`}
+                alt={`${product.name} ${product.size || ""} ${product.categoryName || "luxury perfume"} by ${product.brand || "Maison Charcoal"} — buy online in Pakistan`.trim()}
                 fill
                 priority
+                fetchPriority="high"
+                quality={80}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 placeholder="blur"
                 blurDataURL={LUXURY_BLUR_DATA_URL}

@@ -30,25 +30,28 @@ export function Footer() {
               Artisanal French & Arabian luxury fragrances, handcrafted with the world&apos;s rarest natural essences, pure non-alcoholic attars, and aged Cambodian oud oils. Designed for the connoisseur.
             </p>
 
-            <div className="pt-2 flex flex-col gap-2 text-xs">
+            <address className="not-italic pt-2 flex flex-col gap-2 text-xs">
               <a
                 href="https://wa.me/923148759109"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-neutral-300 hover:text-gold transition-colors"
               >
-                <Phone size={14} className="text-gold" />
+                <Phone size={14} className="text-gold" aria-hidden="true" />
                 <span>VIP WhatsApp: +92 314 8759109</span>
               </a>
-              <div className="flex items-center gap-2 text-neutral-400">
-                <Mail size={14} className="text-gold" />
+              <a
+                href="mailto:concierge@maisoncharcoal.com"
+                className="flex items-center gap-2 text-neutral-400 hover:text-gold transition-colors"
+              >
+                <Mail size={14} className="text-gold" aria-hidden="true" />
                 <span>concierge@maisoncharcoal.com</span>
-              </div>
+              </a>
               <div className="flex items-center gap-2 text-neutral-400">
-                <MapPin size={14} className="text-gold" />
+                <MapPin size={14} className="text-gold" aria-hidden="true" />
                 <span>KDA Scheme 1, Karachi &bull; F-7 Markaz, Islamabad</span>
               </div>
-            </div>
+            </address>
           </div>
 
           {/* Luxury Collections */}
@@ -143,7 +146,7 @@ export function Footer() {
               </span>
               <span className="px-3 py-1.5 rounded-lg bg-obsidian-900 border border-gold/30 text-gold font-medium flex items-center justify-between">
                 <span>Bank Transfer</span>
-                <span className="text-[10px] text-neutral-400">0000000000000</span>
+                <span className="text-[10px] text-neutral-400">Shown at Checkout</span>
               </span>
             </div>
           </div>

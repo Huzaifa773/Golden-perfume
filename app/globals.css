@@ -12,8 +12,6 @@
    ROOT VARIABLES
    ============================================================ */
 :root {
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --font-inter: "Inter", Helvetica, Arial, sans-serif;
   --gold-primary: #d4af37;
   --gold-bright: #f5d061;
   --gold-dark: #b38728;

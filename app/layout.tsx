@@ -6,7 +6,14 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { DEFAULT_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  DEFAULT_KEYWORDS,
+  SITE_NAME,
+  SITE_URL,
+  buildOrganizationJsonLd,
+  buildWebsiteSearchJsonLd,
+} from "@/lib/seo";
 
 const Page3DTransition = dynamic(
   () => import("@/components/Page3DTransition").then((m) => m.Page3DTransition),
@@ -20,14 +27,20 @@ const WhatsAppFloating = dynamic(
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-playfair",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 export const viewport: Viewport = {
@@ -52,6 +65,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
+    : {}),
   robots: {
     index: true,
     follow: true,
@@ -98,6 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable} dark`}>
       <body className="flex min-h-screen flex-col bg-obsidian-950 text-neutral-100 selection:bg-gold/30 selection:text-gold antialiased overflow-x-hidden">
+        <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteSearchJsonLd()]} />
         <Providers>
           <Navbar />
           <Page3DTransition>

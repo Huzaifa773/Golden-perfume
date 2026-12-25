@@ -30,7 +30,6 @@ export default function AboutPage() {
         title="Our Heritage"
         highlightText="& Artisanal Craft"
         subtitle="Explore Our Heritage & Artisanal Craft — from the flower fields of Grasse to the agarwood forests of Cambodia, Maison Charcoal creates timeless fragrances."
-        videoSrc="/videos/hero-about.mp4"
         posterSrc="/images/products/p6.jpg"
       />
 

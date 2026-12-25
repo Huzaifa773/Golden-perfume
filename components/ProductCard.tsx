@@ -240,9 +240,11 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           <Image
             src={imgSrc}
-            alt={`Maison Charcoal ${product.name} Luxury ${categoryLabel} Perfume Bottle`}
+            alt={`${product.name} ${displaySize} ${categoryLabel} by Maison Charcoal — buy online in Pakistan`}
             fill
             loading="lazy"
+            decoding="async"
+            quality={80}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             placeholder="blur"
             blurDataURL={LUXURY_BLUR_DATA_URL}

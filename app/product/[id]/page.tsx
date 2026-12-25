@@ -8,6 +8,7 @@ import {
   buildPageMetadata,
   buildProductJsonLd,
   buildBreadcrumbJsonLd,
+  getCategoryHref,
 } from "@/lib/seo";
 
 export const revalidate = 120;
@@ -36,21 +37,18 @@ export async function generateMetadata({
       ? product.discountPrice
       : product.price;
   const canonicalPath = `/product/${product.slug || product.id}`;
-  const description =
-    product.description?.slice(0, 155) ||
-    `Buy ${product.name} by ${product.brand} for PKR ${effectivePrice.toLocaleString()} with express delivery across Pakistan.`;
+  const description = `${product.description?.slice(0, 110) || product.name} — PKR ${effectivePrice.toLocaleString()} with express COD delivery in Pakistan.`;
 
   return buildPageMetadata({
-    title: `${product.name} — ${product.brand} (${product.size})`,
+    title: `${product.name} (${product.size}) — Buy Online in Pakistan`,
     description,
     path: canonicalPath,
     image: product.images[0] || "/images/products/p1.jpg",
     keywords: [
       product.name,
-      product.brand,
-      product.categoryName,
       `${product.name} price in Pakistan`,
-      `buy ${product.name} online`,
+      product.categoryName,
+      "Maison Charcoal",
     ],
   });
 }
@@ -88,7 +86,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           buildBreadcrumbJsonLd([
             { name: "Home", url: "/" },
             { name: "Shop", url: "/shop" },
-            { name: product.categoryName || "Perfume", url: "/shop" },
+            {
+              name: product.categoryName || "Perfume",
+              url: getCategoryHref(product.categoryName || product.category),
+            },
             { name: product.name, url: canonicalPath },
           ]),
         ]}

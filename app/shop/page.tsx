@@ -32,13 +32,19 @@ export async function generateMetadata({
     },
   };
 
+  const canonicalMap: Record<string, string> = {
+    men: "/men",
+    women: "/women",
+    attar: "/attar",
+  };
+
   const selected = categoryTitles[category];
   return buildPageMetadata({
     title: selected?.title || "Shop All Luxury Perfumes & Attars",
     description:
       selected?.desc ||
       "Shop all luxury perfumes, pure attars & aged Cambodian oud at Maison Charcoal. Express delivery across Karachi, Lahore, Islamabad & Pakistan. Order today!",
-    path: category !== "all" ? `/shop?category=${encodeURIComponent(category)}` : "/shop",
+    path: canonicalMap[category] || "/shop",
     image: "/images/products/p5.jpg",
   });
 }
@@ -68,7 +74,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         title="All Luxury Fragrances"
         highlightText="& Pure Attars"
         subtitle="Explore all luxury fragrances & pure attars in our Maison Charcoal boutique, featuring French extraits de parfum and vintage Cambodian oud flacons."
-        videoSrc="/videos/hero-shop.mp4"
         posterSrc="/images/products/p5.jpg"
       />
 

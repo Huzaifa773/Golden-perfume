@@ -58,13 +58,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const products = await getAllProductRoutesForSitemap();
-  const productRoutes: MetadataRoute.Sitemap = products.map((p:any)=> ({
-    url: `${SITE_URL}/product/${p.slug || p.id}`,
-    lastModified: p.updatedAt || now,
-    changeFrequency: "weekly",
-    priority: 0.85,
-  }));
+  let productRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const products = await getAllProductRoutesForSitemap();
+    productRoutes = products.map((p: { slug?: string | null; id: string; updatedAt?: Date | string }) => ({
+      url: `${SITE_URL}/product/${p.slug || p.id}`,
+      lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    }));
+  } catch (err) {
+    console.error("Sitemap product fetch failed:", err);
+  }
 
   return [...staticRoutes, ...productRoutes];
 }

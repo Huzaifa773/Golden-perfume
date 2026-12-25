@@ -85,9 +85,9 @@ export function ProductReviews({ productId, productName = "Fragrance", onRatingU
             <Sparkles size={13} />
             <span>Patron Impressions</span>
           </div>
-          <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-ivory tracking-tight">
+          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-ivory tracking-tight">
             User Reviews &amp; Impressions
-          </h3>
+          </h2>
           <p className="text-xs sm:text-sm text-neutral-400 mt-1.5 max-w-xl">
             Honest critiques and scent memories from connoisseurs who have experienced this handcrafted flacon.
           </p>

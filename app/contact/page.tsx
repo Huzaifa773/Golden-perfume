@@ -30,7 +30,6 @@ export default function ContactPage() {
         title="Connect With Our"
         highlightText="Master Perfumers"
         subtitle="Connect with our Master Perfumers for bespoke bridal formulations, Cambodian oud vintages, or private corporate gifts across Pakistan."
-        videoSrc="/videos/hero-contact.mp4"
         posterSrc="/images/products/p7.jpg"
       />
 

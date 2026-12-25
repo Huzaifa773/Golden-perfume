@@ -38,7 +38,6 @@ export default async function WomenPage() {
         title="Women's Royal"
         highlightText="Fragrances"
         subtitle="Experience Women's Royal Fragrances infused with rare Taif rose absolute, sambac jasmine, Florentine iris, warm Madagascar vanilla, and white musks."
-        videoSrc="/videos/hero-women.mp4"
         posterSrc="/images/products/p3.jpg"
       />
 

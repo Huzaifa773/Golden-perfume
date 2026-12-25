@@ -13,7 +13,7 @@ export interface PageHeroProps {
   highlightText?: string;
   subtitle: string;
   badgeText: string;
-  videoSrc: string;
+  videoSrc?: string;
   posterSrc?: string;
   altText?: string;
   minHeightClass?: string;
@@ -103,6 +103,8 @@ export function PageHero({
           }
           fill
           priority
+          fetchPriority="high"
+          quality={80}
           sizes="100vw"
           placeholder="blur"
           blurDataURL={LUXURY_BLUR_DATA_URL}

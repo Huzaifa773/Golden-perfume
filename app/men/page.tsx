@@ -38,7 +38,6 @@ export default async function MenPage() {
         title="Men's Royal"
         highlightText="Fragrances"
         subtitle="Discover Men's Royal Fragrances formulated with Italian smoked leather, aged Assam agarwood, Haitian vetiver, and black saffron for lasting distinction."
-        videoSrc="/videos/hero-men.mp4"
         posterSrc="/images/products/p2.jpg"
       />
 

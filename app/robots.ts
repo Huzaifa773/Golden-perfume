@@ -33,9 +33,13 @@ export default function robots(): MetadataRoute.Robots {
           "/reset-password",
           "/order-confirmation/",
           "/wishlist",
+          "/track-order",
+          "/products/",
+          "/collections",
         ],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

@@ -256,14 +256,15 @@ async function main() {
     });
 
     for (let i = 0; i < images.length; i++) {
+      const descriptiveAlt = `${product.name} ${product.size} by ${product.brand} — ${product.description} Buy online at Maison Charcoal Pakistan`;
       await prisma.productImage.upsert({
         where: { id: `${product.id}-seed-${i}` },
-        update: { url: images[i] },   // force update to local path on re-seed
+        update: { url: images[i], altText: descriptiveAlt },
         create: {
           id: `${product.id}-seed-${i}`,
           productId: product.id,
           url: images[i],
-          altText: product.name,
+          altText: descriptiveAlt,
           position: i,
         },
       });

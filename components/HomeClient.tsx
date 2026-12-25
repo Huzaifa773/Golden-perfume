@@ -31,6 +31,7 @@ const CATEGORIES = [
     title: "Men's Royal Fragrances",
     desc: "Smoky leather, dark oud, spices, and amber woods.",
     href: "/men",
+    ctaLabel: "Explore Men's Perfumes",
     image: "/images/products/p2.jpg",
     badge: "25+ Fragrances",
   },
@@ -38,6 +39,7 @@ const CATEGORIES = [
     title: "Women's Haute Parfumerie",
     desc: "Taif rose, velvet jasmine, vanilla divine, and floral nectar.",
     href: "/women",
+    ctaLabel: "Shop Women's Perfumes",
     image: "/images/products/p3.jpg",
     badge: "25+ Fragrances",
   },
@@ -45,6 +47,7 @@ const CATEGORIES = [
     title: "Pure Attar & Royal Oud",
     desc: "Traditional non-alcoholic pure distilled concentrated oils.",
     href: "/attar",
+    ctaLabel: "Browse Pure Attars",
     image: "/images/products/p4.jpg",
     badge: "Traditional Oils",
   },
@@ -52,6 +55,7 @@ const CATEGORIES = [
     title: "Prestige Full Catalog",
     desc: "Browse our complete boutique of extraits and attars.",
     href: "/shop",
+    ctaLabel: "View Full Catalog",
     image: "/images/products/p5.jpg",
     badge: "Full Boutique",
   },
@@ -143,8 +147,8 @@ export function HomeClient({
                   href={cat.href}
                   className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-gold mt-2 sm:mt-3 group-hover:translate-x-1 transition-transform"
                 >
-                  <span>Explore</span>
-                  <ChevronRight size={13} />
+                  <span>{cat.ctaLabel}</span>
+                  <ChevronRight size={13} aria-hidden="true" />
                 </Link>
               </div>
             </motion.div>
@@ -234,17 +238,17 @@ export function HomeClient({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" />
+                <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs">
-                  <h3 className="text-ivory font-semibold text-xs">Alcohol-Free Attars</h3>
+                  <strong className="block text-ivory font-semibold text-xs">Alcohol-Free Attars</strong>
                   <span className="text-neutral-400">Pure hydro-distilled floral and wood extracts.</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" />
+                <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs">
-                  <h3 className="text-ivory font-semibold text-xs">Certified Authenticity</h3>
+                  <strong className="block text-ivory font-semibold text-xs">Certified Authenticity</strong>
                   <span className="text-neutral-400">Zero synthetic extenders or chemical shortcuts.</span>
                 </div>
               </div>
@@ -364,33 +368,33 @@ export function HomeClient({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((t, idx) => (
-              <motion.div
+            {TESTIMONIALS.map((t) => (
+              <article
                 key={t.author}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="p-6 rounded-2xl bg-obsidian-950/80 border border-neutral-800 hover:border-gold/40 shadow-luxury flex flex-col justify-between"
+                className="p-6 rounded-2xl bg-obsidian-950/80 border border-neutral-800 hover:border-gold/40 shadow-luxury flex flex-col justify-between transition-colors"
               >
                 <div>
-                  <div className="flex items-center gap-1 text-amber-400 mb-3">
+                  <div
+                    className="flex items-center gap-1 text-amber-400 mb-3"
+                    aria-label={`${t.stars} out of 5 stars`}
+                  >
                     {Array.from({ length: t.stars }).map((_, i) => (
-                      <Star key={i} size={14} className="fill-amber-400 text-amber-400" />
+                      <Star key={i} size={14} className="fill-amber-400 text-amber-400" aria-hidden="true" />
                     ))}
                   </div>
-                  <p className="text-xs text-neutral-300 italic leading-relaxed">
+                  <blockquote className="text-xs text-neutral-300 italic leading-relaxed">
                     &ldquo;{t.quote}&rdquo;
-                  </p>
+                  </blockquote>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-neutral-800/80">
-                  <h3 className="font-serif font-bold text-sm text-ivory">{t.author}</h3>
+                <footer className="mt-6 pt-4 border-t border-neutral-800/80">
+                  <cite className="not-italic font-serif font-bold text-sm text-ivory block">{t.author}</cite>
                   <p className="text-[11px] text-gold/80">{t.location}</p>
                   <span className="text-[10px] text-neutral-500 block mt-0.5">
                     Purchased: {t.product}
                   </span>
-                </div>
-              </motion.div>
+                </footer>
+              </article>
             ))}
           </div>
         </div>
@@ -604,8 +608,8 @@ export function HomeClient({
               className="group rounded-2xl border border-neutral-800 bg-obsidian-900/60 p-5 open:border-gold/40 transition-colors"
             >
               <summary className="cursor-pointer list-none font-serif text-sm sm:text-base font-semibold text-ivory group-open:text-gold flex items-center justify-between gap-4">
-                <h3 className="font-serif text-sm sm:text-base font-semibold text-inherit">{item.q}</h3>
-                <span className="text-gold text-lg leading-none group-open:rotate-45 transition-transform">
+                <span>{item.q}</span>
+                <span aria-hidden="true" className="text-gold text-lg leading-none group-open:rotate-45 transition-transform">
                   +
                 </span>
               </summary>

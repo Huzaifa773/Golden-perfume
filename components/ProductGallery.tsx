@@ -21,10 +21,13 @@ export function ProductGallery({
       <div className="card-shine relative aspect-square w-full overflow-hidden rounded-2xl border border-gold/30 bg-obsidian-950 shadow-2xl">
         <Image
           src={list[active].url}
-          alt={list[active].altText || name}
+          alt={list[active].altText || `${name} luxury fragrance bottle by Maison Charcoal Pakistan`}
           fill
-          className="object-cover transition-transform duration-700 ease-out hover:scale-105"
           priority
+          fetchPriority="high"
+          quality={80}
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover transition-transform duration-700 ease-out hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/60 via-transparent to-transparent pointer-events-none" />
       </div>

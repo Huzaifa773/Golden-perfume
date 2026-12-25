@@ -7,11 +7,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { getCachedHomeData } from "@/lib/queries";
 import {
   buildPageMetadata,
-  buildOrganizationJsonLd,
   buildLocalBusinessJsonLd,
-  buildProductJsonLd,
   buildBreadcrumbJsonLd,
-  buildWebsiteSearchJsonLd,
   buildFaqJsonLd,
 } from "@/lib/seo";
 
@@ -28,34 +25,14 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function HomePage() {
   const { featuredProducts, featuredAttars } = await getCachedHomeData();
-  const schemaProducts = [...featuredProducts, ...featuredAttars].slice(0, 6);
 
   return (
     <div className="min-h-screen bg-obsidian-950 text-neutral-100 overflow-x-hidden">
       <JsonLd
         data={[
-          buildOrganizationJsonLd(),
           buildLocalBusinessJsonLd(),
           buildBreadcrumbJsonLd([{ name: "Home", url: "/" }]),
-          buildWebsiteSearchJsonLd(),
           buildFaqJsonLd(),
-          ...schemaProducts.map((p) =>
-            buildProductJsonLd({
-              id: p.id,
-              slug: p.slug,
-              name: p.name,
-              description: p.description,
-              brand: p.brand,
-              sku: p.sku,
-              price: p.price,
-              discountPrice: p.discountPrice,
-              stock: p.stock,
-              images: p.images,
-              rating: p.rating,
-              reviewCount: p.reviewCount,
-              categoryName: p.category,
-            })
-          ),
         ]}
       />
 
@@ -64,9 +41,8 @@ export default async function HomePage() {
         title="Luxury Perfumes, Pure Attars &"
         highlightText="Aged Oud in Pakistan"
         subtitle="Shop luxury perfumes, pure attars & aged oud in Pakistan crafted by Maison Charcoal. From handcrafted French extraits de parfum to non-alcoholic oils, order today for express delivery in Karachi, Lahore, and Islamabad."
-        videoSrc="/videos/hero-home.mp4"
         posterSrc="/images/products/p1.jpg"
-        altText="Buy Luxury Oud Perfume in Pakistan — Maison Charcoal"
+        altText="Maison Charcoal luxury perfumes, pure attars and aged Cambodian oud in Pakistan"
         minHeightClass="min-h-[84vh] sm:min-h-[88vh]"
         primaryCta={{ label: "Explore Collection", href: "/shop" }}
         secondaryCta={{

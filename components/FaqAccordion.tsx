@@ -27,7 +27,7 @@ const FAQS: FaqItem[] = [
   },
   {
     q: "Can I book a private boutique olfactory session?",
-    a: "Certainly. Our ateliers in Clifton (Karachi) and Gulberg (Lahore) offer 45-minute private fragrance tasting sessions by appointment. Simply select 'Boutique Appointment Booking' in the contact form.",
+    a: "Certainly. Our flagship salon at KDA Scheme 1, Main Tipu Sultan Road (Karachi) and our consultation lounge at F-7 Markaz, Jinnah Super (Islamabad) offer 45-minute private fragrance tasting sessions by appointment.",
   },
 ];
 

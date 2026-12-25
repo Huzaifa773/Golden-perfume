@@ -12,64 +12,24 @@ export const SITE_NAME = "Maison Charcoal";
 export const SITE_TAGLINE = "Luxury Perfumes, Pure Attars & Aged Oud in Pakistan";
 
 export const DEFAULT_KEYWORDS: string[] = [
-  // Core Pakistan Perfume Keywords
-  "best perfume in Pakistan",
-  "buy perfume online Pakistan",
-  "perfume price in Pakistan",
-  "original perfume Pakistan",
-  "long lasting perfume",
-  "long lasting perfume in Pakistan",
-  "cheap perfume Pakistan",
-  "affordable luxury perfume Pakistan",
-  "luxury perfume",
-  "perfume shop near me",
-  "online perfume store Pakistan",
-  // Gender & Category Keywords
-  "men's perfume",
-  "best men's perfume in Pakistan",
-  "women's perfume",
-  "best women's perfume in Pakistan",
-  "unisex perfume Pakistan",
-  "body spray",
-  "body spray Pakistan",
-  "gift perfume",
-  "perfume gift set Pakistan",
-  "bridal perfume Pakistan",
-  // Attar, Oud & Arabic Niche
-  "attar online",
-  "pure attar online Pakistan",
-  "non alcoholic attar",
-  "oud perfume",
-  "oud perfume Pakistan",
-  "Cambodian oud oil",
-  "dehn al oud",
-  "arabic perfume",
-  "arabic perfume in Pakistan",
-  "french perfume in Pakistan",
-  "extrait de parfum Pakistan",
-  "eau de parfum Pakistan",
-  // City-Based Local SEO Keywords
-  "perfume shop in Karachi",
-  "buy perfume online Karachi",
-  "perfume shop in Lahore",
-  "buy perfume online Lahore",
-  "perfume shop in Islamabad",
-  "buy perfume online Islamabad",
-  "perfume delivery Rawalpindi",
-  "perfume delivery Faisalabad",
-  "perfume delivery Multan",
-  "perfume delivery Peshawar",
-  // Brand & Long-Tail Keywords
   "Maison Charcoal",
-  "Maison Charcoal perfumes",
-  "Maison Charcoal attar",
-  "cash on delivery perfume Pakistan",
-  "Easypaisa JazzCash perfume shopping",
-  "24 hour lasting perfume Pakistan",
-  "wedding gift perfume box Pakistan",
-  "Taif rose attar Pakistan",
-  "Mysore sandalwood attar",
+  "luxury perfumes Pakistan",
+  "pure attar online Pakistan",
+  "aged Cambodian oud",
+  "long lasting perfume Pakistan",
+  "men's perfume Pakistan",
+  "women's perfume Pakistan",
+  "non alcoholic attar",
+  "perfume shop Karachi Lahore Islamabad",
 ];
+
+export function getCategoryHref(category?: string | null): string {
+  const c = (category || "").toLowerCase();
+  if (c.includes("women")) return "/women";
+  if (c.includes("men")) return "/men";
+  if (c.includes("attar") || c.includes("oud")) return "/attar";
+  return "/shop";
+}
 
 export const HOME_FAQS = [
   {
@@ -177,10 +137,16 @@ export function buildOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
     alternateName: "Maison Charcoal Haute Parfumerie",
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.png`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/icon.png`,
+      width: 512,
+      height: 512,
+    },
     image: `${SITE_URL}/images/products/p1.jpg`,
     description:
       "Buy original long-lasting perfumes, pure alcohol-free attars, Arabic oud, and luxury fragrances online in Pakistan with Cash on Delivery.",
@@ -196,6 +162,7 @@ export function buildOrganizationJsonLd() {
         streetAddress: "KDA Scheme 1, Main Tipu Sultan Road",
         addressLocality: "Karachi",
         addressRegion: "Sindh",
+        postalCode: "75350",
         addressCountry: "PK",
       },
       {
@@ -219,7 +186,7 @@ export function buildOrganizationJsonLd() {
 export function buildLocalBusinessJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": "Store",
     "@id": `${SITE_URL}/#localbusiness`,
     name: `${SITE_NAME} — Luxury Perfumes & Attars Pakistan`,
     image: `${SITE_URL}/images/products/p1.jpg`,
@@ -227,7 +194,7 @@ export function buildLocalBusinessJsonLd() {
     url: SITE_URL,
     telephone: "+92-314-8759109",
     email: "concierge@maisoncharcoal.com",
-    priceRange: "PKR 2,500 - PKR 45,000",
+    priceRange: "PKR 5,900 - PKR 45,900",
     currenciesAccepted: "PKR",
     paymentAccepted:
       "Cash on Delivery, Easypaisa, JazzCash, Bank Transfer, Credit Card",
@@ -239,6 +206,13 @@ export function buildLocalBusinessJsonLd() {
       postalCode: "75350",
       addressCountry: "PK",
     },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 24.8631,
+      longitude: 67.0785,
+    },
+    hasMap:
+      "https://maps.google.com/?q=KDA+Scheme+1+Main+Tipu+Sultan+Road+Karachi",
     areaServed: [
       { "@type": "City", name: "Karachi" },
       { "@type": "City", name: "Lahore" },
@@ -255,7 +229,6 @@ export function buildLocalBusinessJsonLd() {
           "Thursday",
           "Friday",
           "Saturday",
-          "Sunday",
         ],
         opens: "11:00",
         closes: "22:00",
@@ -268,8 +241,11 @@ export function buildWebsiteSearchJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
     url: SITE_URL,
+    inLanguage: "en-PK",
+    publisher: { "@id": `${SITE_URL}/#organization` },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -337,7 +313,7 @@ export function buildProductJsonLd(product: {
     .toISOString()
     .split("T")[0];
 
-  return {
+  const schema: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
@@ -367,6 +343,11 @@ export function buildProductJsonLd(product: {
       },
       shippingDetails: {
         "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: effectivePrice >= 15000 ? "0" : "350",
+          currency: "PKR",
+        },
         shippingDestination: {
           "@type": "DefinedRegion",
           addressCountry: "PK",
@@ -378,28 +359,32 @@ export function buildProductJsonLd(product: {
         },
       },
     },
-    aggregateRating: {
+  };
+
+  if (product.reviewCount && product.reviewCount > 0 && product.rating) {
+    schema.aggregateRating = {
       "@type": "AggregateRating",
-      ratingValue: Number(product.rating || 5.0).toFixed(1),
-      reviewCount: Math.max(1, product.reviewCount || 1),
+      ratingValue: Number(product.rating).toFixed(1),
+      reviewCount: product.reviewCount,
       bestRating: 5,
       worstRating: 1,
-    },
-    ...(product.reviews && product.reviews.length > 0
-      ? {
-          review: product.reviews.slice(0, 5).map((r) => ({
-            "@type": "Review",
-            author: { "@type": "Person", name: r.userName },
-            datePublished: r.createdAt.split("T")[0],
-            reviewBody: r.comment || `Rated ${r.rating}/5 stars`,
-            reviewRating: {
-              "@type": "Rating",
-              ratingValue: r.rating,
-              bestRating: 5,
-              worstRating: 1,
-            },
-          })),
-        }
-      : {}),
-  };
+    };
+  }
+
+  if (product.reviews && product.reviews.length > 0) {
+    schema.review = product.reviews.slice(0, 5).map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.userName },
+      datePublished: r.createdAt.split("T")[0],
+      reviewBody: r.comment || `Rated ${r.rating}/5 stars`,
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: r.rating,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    }));
+  }
+
+  return schema;
 }
