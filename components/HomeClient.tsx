@@ -236,7 +236,7 @@ export function HomeClient({
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <strong className="text-ivory block">Alcohol-Free Attars</strong>
+                  <h3 className="text-ivory font-semibold text-xs">Alcohol-Free Attars</h3>
                   <span className="text-neutral-400">Pure hydro-distilled floral and wood extracts.</span>
                 </div>
               </div>
@@ -244,7 +244,7 @@ export function HomeClient({
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <strong className="text-ivory block">Certified Authenticity</strong>
+                  <h3 className="text-ivory font-semibold text-xs">Certified Authenticity</h3>
                   <span className="text-neutral-400">Zero synthetic extenders or chemical shortcuts.</span>
                 </div>
               </div>
@@ -562,6 +562,27 @@ export function HomeClient({
               for personalized recommendations across Pakistan.
             </p>
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div className="p-4 rounded-2xl bg-obsidian-950/75 border border-neutral-800">
+              <h3 className="font-serif text-sm font-bold text-gold">Karachi Express Dispatch</h3>
+              <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
+                Same-day &amp; 24-hour courier delivery across DHA, Clifton, Gulshan, and Tipu Sultan flagship pickup.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-obsidian-950/75 border border-neutral-800">
+              <h3 className="font-serif text-sm font-bold text-gold">Lahore VIP Courier</h3>
+              <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
+                Insured 48-hour delivery to Gulberg, DHA Lahore, Model Town, and Johar Town with Cash on Delivery.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-obsidian-950/75 border border-neutral-800">
+              <h3 className="font-serif text-sm font-bold text-gold">Islamabad &amp; Rawalpindi</h3>
+              <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
+                Rapid delivery across F-6, F-7 Markaz, F-10, Bahria Town, and Chaklala with zero advance COD.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -583,7 +604,7 @@ export function HomeClient({
               className="group rounded-2xl border border-neutral-800 bg-obsidian-900/60 p-5 open:border-gold/40 transition-colors"
             >
               <summary className="cursor-pointer list-none font-serif text-sm sm:text-base font-semibold text-ivory group-open:text-gold flex items-center justify-between gap-4">
-                <span>{item.q}</span>
+                <h3 className="font-serif text-sm sm:text-base font-semibold text-inherit">{item.q}</h3>
                 <span className="text-gold text-lg leading-none group-open:rotate-45 transition-transform">
                   +
                 </span>

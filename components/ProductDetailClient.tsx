@@ -210,7 +210,7 @@ export function ProductDetailClient({
             >
               <Image
                 src={images[activeImgIdx] || images[0]}
-                alt={`${product.name} — ${product.brand} luxury fragrance bottle`}
+                alt={`Buy ${product.name} Luxury Perfume in Pakistan — ${product.brand || "Maison Charcoal"}`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"

@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/$/, "")}`
+    : "") ||
   process.env.NEXTAUTH_URL?.replace(/\/$/, "") ||
-  "https://maisoncharcoal.com";
+  "https://golden-perfume-five.vercel.app";
 
 export const SITE_NAME = "Maison Charcoal";
 export const SITE_TAGLINE = "Luxury Perfumes, Pure Attars & Aged Oud in Pakistan";

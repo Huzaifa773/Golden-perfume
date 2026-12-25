@@ -53,9 +53,9 @@ export function Footer() {
 
           {/* Luxury Collections */}
           <div>
-            <h4 className="font-serif text-sm font-semibold uppercase tracking-widest text-gold mb-4">
+            <p className="font-serif text-sm font-semibold uppercase tracking-widest text-gold mb-4">
               Collections
-            </h4>
+            </p>
             <ul className="space-y-2.5 text-xs">
               <li>
                 <Link href="/shop" className="text-neutral-400 hover:text-gold transition-colors">
@@ -87,9 +87,9 @@ export function Footer() {
 
           {/* Boutique Services */}
           <div>
-            <h4 className="font-serif text-sm font-semibold uppercase tracking-widest text-gold mb-4">
+            <p className="font-serif text-sm font-semibold uppercase tracking-widest text-gold mb-4">
               Client Care
-            </h4>
+            </p>
             <ul className="space-y-2.5 text-xs">
               <li>
                 <Link href="/about" className="text-neutral-400 hover:text-gold transition-colors">
@@ -126,9 +126,9 @@ export function Footer() {
 
           {/* Secure Payment Methods in Pakistan */}
           <div>
-            <h4 className="font-serif text-sm font-semibold uppercase tracking-widest text-gold mb-4">
+            <p className="font-serif text-sm font-semibold uppercase tracking-widest text-gold mb-4">
               Accepted Payments
-            </h4>
+            </p>
             <p className="text-xs text-neutral-400 mb-3 leading-relaxed">
               Fast, 100% verified Pakistani payment gateways:
             </p>

@@ -66,7 +66,7 @@ export default async function HomePage() {
         subtitle="Shop luxury perfumes, pure attars & aged oud in Pakistan crafted by Maison Charcoal. From handcrafted French extraits de parfum to non-alcoholic oils, order today for express delivery in Karachi, Lahore, and Islamabad."
         videoSrc="/videos/hero-home.mp4"
         posterSrc="/images/products/p1.jpg"
-        altText="Maison Charcoal Luxury Oud Perfume Bottle and Pure Attars"
+        altText="Buy Luxury Oud Perfume in Pakistan — Maison Charcoal"
         minHeightClass="min-h-[84vh] sm:min-h-[88vh]"
         primaryCta={{ label: "Explore Collection", href: "/shop" }}
         secondaryCta={{

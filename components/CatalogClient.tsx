@@ -96,6 +96,9 @@ export function CatalogClient({
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-12">
+      <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ivory mb-6 capitalize">
+        Curated {itemLabel}
+      </h2>
       {/* Filter & Sorting Bar */}
       <div className="bg-obsidian-900/80 border border-neutral-800 rounded-2xl p-4 sm:p-5 mb-10 backdrop-blur-md shadow-luxury flex flex-col lg:flex-row items-center justify-between gap-4">
         {showCategoryTabs ? (

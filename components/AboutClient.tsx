@@ -57,10 +57,9 @@ export function AboutClient() {
       {/* Section 1: Heritage Story & Imagery */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          initial={false}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4 }}
           className="relative h-[420px] sm:h-[480px] w-full rounded-3xl overflow-hidden border border-gold/30 shadow-2xl"
         >
           <Image
@@ -82,10 +81,9 @@ export function AboutClient() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          initial={false}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4 }}
           className="space-y-6"
         >
           <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">
