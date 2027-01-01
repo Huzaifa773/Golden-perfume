@@ -5,10 +5,15 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ShoppingBag, Eye, Star, Sparkles, Check } from "lucide-react";
+import { ShoppingBag, Eye, Star, Sparkles, Check, Flame } from "lucide-react";
 import { addToCart } from "@/lib/cart";
 import { alertToast } from "@/lib/alerts";
 import { LUXURY_BLUR_DATA_URL } from "@/lib/image-blur";
+import {
+  calculateDiscountedPrice,
+  formatDiscountLabel,
+} from "@/lib/offer-utils";
+import type { ActiveProductOffer } from "@/lib/queries";
 
 export type ProductVariant = {
   id?: string;
@@ -40,6 +45,7 @@ export type ProductCardData = {
   fragranceType?: string;
   sku?: string;
   variants?: ProductVariant[];
+  activeOffer?: ActiveProductOffer | null;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -94,7 +100,21 @@ export function ProductCard({ product }: ProductCardProps) {
     ? variants[selectedVariantIdx] || variants[0]
     : null;
 
-  const displayPrice = activeVariant
+  const rawOffer = product.activeOffer || null;
+  const offerIsLive = (() => {
+    if (!rawOffer || rawOffer.is_active === false) return false;
+    const now = Date.now();
+    const start = new Date(rawOffer.start_date).getTime();
+    const end = new Date(rawOffer.end_date).getTime();
+    return start <= now && end > now;
+  })();
+  const activeOffer = offerIsLive ? rawOffer : null;
+
+  const originalPrice = activeVariant
+    ? Number(activeVariant.price)
+    : Number(product.price);
+
+  const staticSalePrice = activeVariant
     ? activeVariant.discountPrice && Number(activeVariant.discountPrice) > 0
       ? Number(activeVariant.discountPrice)
       : Number(activeVariant.price)
@@ -102,14 +122,23 @@ export function ProductCard({ product }: ProductCardProps) {
     ? Number(product.discountPrice)
     : Number(product.price);
 
-  const originalPrice = activeVariant
-    ? Number(activeVariant.price)
-    : Number(product.price);
+  const offerPricing = activeOffer
+    ? calculateDiscountedPrice(originalPrice, activeOffer)
+    : null;
+
+  const hasSpecialOffer = Boolean(offerPricing && offerPricing.hasOffer);
+  const displayPrice = hasSpecialOffer
+    ? Math.min(offerPricing!.discountedPrice, staticSalePrice)
+    : staticSalePrice;
 
   const hasDiscount = Boolean(originalPrice && displayPrice < originalPrice);
 
   const discountPercentage = hasDiscount
     ? Math.round(((originalPrice - displayPrice) / originalPrice) * 100)
+    : null;
+
+  const offerBadgeText = activeOffer
+    ? formatDiscountLabel(activeOffer.discount_type, activeOffer.discount_value)
     : null;
 
   const displaySize = activeVariant
@@ -131,7 +160,23 @@ export function ProductCard({ product }: ProductCardProps) {
       return;
     }
 
-    (addToCart as any)(product, 1, displaySize);
+    const cartProduct = hasSpecialOffer
+      ? {
+          ...product,
+          discountPrice: displayPrice,
+          appliedOfferId: activeOffer?.id || null,
+          appliedOfferTitle: activeOffer?.title || null,
+          variants: hasVariants
+            ? variants.map((v) =>
+                v.size === displaySize
+                  ? { ...v, discountPrice: displayPrice }
+                  : v
+              )
+            : undefined,
+        }
+      : product;
+
+    (addToCart as any)(cartProduct, 1, displaySize);
     setAdded(true);
     alertToast(`"${product.name}" (${displaySize}) added to your bag`, "success");
     setTimeout(() => setAdded(false), 2000);
@@ -200,7 +245,11 @@ export function ProductCard({ product }: ProductCardProps) {
             ? "transform 0.1s ease-out"
             : "transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)",
         }}
-        className="group relative flex flex-col rounded-2xl bg-gradient-to-b from-obsidian-900/90 to-obsidian-950/95 border border-neutral-800/80 hover:border-gold/50 shadow-luxury hover:shadow-gold-card backdrop-blur-md overflow-hidden"
+        className={`group relative flex flex-col rounded-2xl bg-gradient-to-b from-obsidian-900/90 to-obsidian-950/95 border shadow-luxury hover:shadow-gold-card backdrop-blur-md overflow-hidden ${
+          hasSpecialOffer
+            ? "border-[#D4AF37]/60 shadow-[0_0_26px_rgba(212,175,55,0.14)] hover:border-[#D4AF37]"
+            : "border-neutral-800/80 hover:border-gold/50"
+        }`}
       >
         <div
           className="pointer-events-none absolute inset-0 z-30 rounded-2xl transition-opacity duration-300"
@@ -214,9 +263,21 @@ export function ProductCard({ product }: ProductCardProps) {
           style={{ transform: "translateZ(30px)" }}
           className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 items-start pointer-events-none"
         >
-          {discountPercentage && (
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-900/85 text-rose-200 border border-rose-500/40 shadow-sm backdrop-blur-md">
-              SAVE {discountPercentage}%
+          {hasSpecialOffer && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#0a0a0a]/95 border border-[#D4AF37] px-2.5 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.16em] text-[#D4AF37] shadow-[0_0_16px_rgba(212,175,55,0.45)] backdrop-blur-md">
+              <Flame size={10} className="text-[#D4AF37] shrink-0" />
+              SPECIAL OFFER
+            </span>
+          )}
+          {(hasSpecialOffer ? offerBadgeText : discountPercentage ? `SAVE ${discountPercentage}%` : null) && (
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm backdrop-blur-md ${
+                hasSpecialOffer
+                  ? "bg-gradient-to-r from-[#b38728] via-[#D4AF37] to-[#f5d061] text-[#0a0a0a]"
+                  : "bg-rose-900/85 text-rose-200 border border-rose-500/40"
+              }`}
+            >
+              {hasSpecialOffer ? offerBadgeText : `SAVE ${discountPercentage}%`}
             </span>
           )}
           {product.isBestSeller && (

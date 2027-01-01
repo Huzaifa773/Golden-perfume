@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ShoppingBag,
   ArrowRight,
+  Tag,
 } from "lucide-react";
 import { alertError, alertConfirm, alertToast } from "@/lib/alerts";
 
@@ -118,6 +119,14 @@ export default function AdminDashboardPage() {
             >
               <Plus size={12} className="md:w-3.5 md:h-3.5" />
               <span>Add Product</span>
+            </Link>
+
+            <Link
+              href="/admin/offers"
+              className="inline-flex items-center gap-1.5 px-3 py-2 md:px-4 md:py-2.5 rounded-xl bg-obsidian-900 border border-gold/40 text-gold text-[10px] md:text-xs font-semibold uppercase tracking-wider hover:bg-gold/15 transition-all"
+            >
+              <Tag size={12} className="md:w-3.5 md:h-3.5" />
+              <span>Offers &amp; Promos</span>
             </Link>
 
             <Link

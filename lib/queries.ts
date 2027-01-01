@@ -1,7 +1,21 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { serializeOffer } from "@/lib/offer-utils";
 
 const PLACEHOLDER_IMAGE = "/images/products/placeholder.jpg";
+
+export interface ActiveProductOffer {
+  id: string;
+  title: string;
+  description: string;
+  discount_type: "percentage" | "flat";
+  discount_value: number;
+  banner_image_url: string;
+  product_id: string | null;
+  start_date: string;
+  end_date: string;
+  is_active: boolean;
+}
 
 export interface SerializedProductCard {
   id: string;
@@ -31,6 +45,34 @@ export interface SerializedProductCard {
   }[];
   rating: number;
   reviewCount: number;
+  activeOffer?: ActiveProductOffer | null;
+}
+
+async function fetchActiveOffersByProductId(): Promise<
+  Record<string, ActiveProductOffer>
+> {
+  try {
+    const now = new Date();
+    const rows = await prisma.offer.findMany({
+      where: {
+        isActive: true,
+        productId: { not: null },
+        startDate: { lte: now },
+        endDate: { gte: now },
+      },
+      orderBy: [{ endDate: "asc" }, { createdAt: "desc" }],
+    });
+    const map: Record<string, ActiveProductOffer> = {};
+    for (const row of rows) {
+      if (row.productId && !map[row.productId]) {
+        map[row.productId] = serializeOffer(row) as ActiveProductOffer;
+      }
+    }
+    return map;
+  } catch (err) {
+    console.warn("fetchActiveOffersByProductId warning:", err);
+    return {};
+  }
 }
 
 const cardSelect = {
@@ -69,7 +111,10 @@ const cardSelect = {
   reviews: { select: { rating: true } },
 };
 
-function serializeCard(p: any): SerializedProductCard {
+function serializeCard(
+  p: any,
+  offersMap: Record<string, ActiveProductOffer> = {}
+): SerializedProductCard {
   const firstImg = p.images?.[0]?.url || p.image_1 || PLACEHOLDER_IMAGE;
   const reviewCount = p.reviews?.length || 0;
   const rating =
@@ -110,13 +155,14 @@ function serializeCard(p: any): SerializedProductCard {
     })),
     rating,
     reviewCount,
+    activeOffer: offersMap[p.id] || null,
   };
 }
 
 export const getCachedHomeData = unstable_cache(
   async () => {
     try {
-      const [featuredRaw, attarsRaw] = await Promise.all([
+      const [featuredRaw, attarsRaw, offersMap] = await Promise.all([
         prisma.product.findMany({
           where: { isActive: true, targetPage: "home" },
           orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
@@ -129,19 +175,20 @@ export const getCachedHomeData = unstable_cache(
           take: 4,
           select: cardSelect,
         }),
+        fetchActiveOffersByProductId(),
       ]);
 
       return {
-        featuredProducts: featuredRaw.map(serializeCard),
-        featuredAttars: attarsRaw.map(serializeCard),
+        featuredProducts: featuredRaw.map((p) => serializeCard(p, offersMap)),
+        featuredAttars: attarsRaw.map((p) => serializeCard(p, offersMap)),
       };
     } catch (err) {
       console.error("getCachedHomeData error:", err);
       return { featuredProducts: [], featuredAttars: [] };
     }
   },
-  ["home-data-v1"],
-  { revalidate: 120, tags: ["products"] }
+  ["home-data-v2"],
+  { revalidate: 60, tags: ["products", "offers"] }
 );
 
 export async function getCachedCatalogProducts({
@@ -188,7 +235,7 @@ export async function getCachedCatalogProducts({
         else if (sort === "newest") orderBy = { createdAt: "desc" };
         else if (sort === "rating") orderBy = { reviews: { _count: "desc" } };
 
-        const [rows, total] = await Promise.all([
+        const [rows, total, offersMap] = await Promise.all([
           prisma.product.findMany({
             where,
             orderBy,
@@ -197,11 +244,12 @@ export async function getCachedCatalogProducts({
             select: cardSelect,
           }),
           prisma.product.count({ where }),
+          fetchActiveOffersByProductId(),
         ]);
 
         const totalPages = Math.max(1, Math.ceil(total / safeLimit));
         return {
-          products: rows.map(serializeCard),
+          products: rows.map((p) => serializeCard(p, offersMap)),
           total,
           page: safePage,
           limit: safeLimit,
@@ -222,8 +270,8 @@ export async function getCachedCatalogProducts({
         };
       }
     },
-    ["catalog", targetPage, category, sort, String(safePage), String(safeLimit), cleanSearch],
-    { revalidate: 60, tags: ["products"] }
+    ["catalog-v2", targetPage, category, sort, String(safePage), String(safeLimit), cleanSearch],
+    { revalidate: 60, tags: ["products", "offers"] }
   );
 
   return runQuery();
@@ -271,16 +319,19 @@ export async function getCachedProductDetail(idOrSlug: string) {
 
         if (!product) return null;
 
-        const relatedRaw = await prisma.product.findMany({
-          where: {
-            isActive: true,
-            id: { not: product.id },
-            ...(product.categoryId ? { categoryId: product.categoryId } : {}),
-          },
-          orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-          take: 4,
-          select: cardSelect,
-        });
+        const [relatedRaw, offersMap] = await Promise.all([
+          prisma.product.findMany({
+            where: {
+              isActive: true,
+              id: { not: product.id },
+              ...(product.categoryId ? { categoryId: product.categoryId } : {}),
+            },
+            orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+            take: 4,
+            select: cardSelect,
+          }),
+          fetchActiveOffersByProductId(),
+        ]);
 
         const reviewCount = product.reviews.length;
         const averageRating =
@@ -327,6 +378,7 @@ export async function getCachedProductDetail(idOrSlug: string) {
             })),
             rating: averageRating,
             reviewCount,
+            activeOffer: offersMap[product.id] || null,
             reviews: product.reviews.map((r) => ({
               id: r.id,
               rating: r.rating,
@@ -338,15 +390,15 @@ export async function getCachedProductDetail(idOrSlug: string) {
             createdAt: product.createdAt.toISOString(),
             updatedAt: product.updatedAt.toISOString(),
           },
-          relatedProducts: relatedRaw.map(serializeCard),
+          relatedProducts: relatedRaw.map((p) => serializeCard(p, offersMap)),
         };
       } catch (err) {
         console.error("getCachedProductDetail error:", err);
         return null;
       }
     },
-    ["product-detail", idOrSlug],
-    { revalidate: 120, tags: ["products"] }
+    ["product-detail-v2", idOrSlug],
+    { revalidate: 60, tags: ["products", "offers"] }
   );
 
   return runQuery();

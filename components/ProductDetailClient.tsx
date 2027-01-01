@@ -1,7 +1,7 @@
 // components/ProductDetailClient.tsx
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,12 +19,20 @@ import {
   Minus,
   Check,
   ChevronRight,
+  Clock,
+  Flame,
 } from "lucide-react";
 import { addToCart } from "@/lib/cart";
 import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { alertAddToCart, alertToast } from "@/lib/alerts";
 import { LUXURY_BLUR_DATA_URL } from "@/lib/image-blur";
 import { getCategoryHref } from "@/lib/seo";
+import {
+  calculateDiscountedPrice,
+  formatDiscountLabel,
+  getTimeRemaining,
+} from "@/lib/offer-utils";
+import type { ActiveProductOffer } from "@/lib/queries";
 
 const ProductReviews = dynamic(
   () => import("@/components/ProductReviews").then((m) => m.ProductReviews),
@@ -68,6 +76,7 @@ export interface ProductDetailData {
   }[];
   rating: number;
   reviewCount: number;
+  activeOffer?: ActiveProductOffer | null;
 }
 
 export function ProductDetailClient({
@@ -105,6 +114,15 @@ export function ProductDetailClient({
     avg: product.rating || 5,
     count: product.reviewCount || 0,
   });
+  const [mounted, setMounted] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    setMounted(true);
+    if (!product.activeOffer) return;
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [product.activeOffer]);
 
   const handleRatingUpdate = useCallback((avg: number, count: number) => {
     setRatingStats((prev) =>
@@ -112,14 +130,39 @@ export function ProductDetailClient({
     );
   }, []);
 
+  const rawOffer = product.activeOffer || null;
+  const activeOffer =
+    rawOffer && rawOffer.is_active !== false
+      ? (() => {
+          const checkNow = mounted ? nowMs : Date.now();
+          const start = new Date(rawOffer.start_date).getTime();
+          const end = new Date(rawOffer.end_date).getTime();
+          return start <= checkNow && end > checkNow ? rawOffer : null;
+        })()
+      : null;
+
   const activeVariant = selectedVariant || variants[0];
-  const currentPrice =
+  const originalPrice = Number(activeVariant?.price ?? product.price);
+  const staticSalePrice =
     activeVariant?.discountPrice && Number(activeVariant.discountPrice) > 0
       ? Number(activeVariant.discountPrice)
       : Number(activeVariant?.price ?? product.price);
 
-  const originalPrice = Number(activeVariant?.price ?? product.price);
+  const offerPricing = activeOffer
+    ? calculateDiscountedPrice(originalPrice, activeOffer)
+    : null;
+  const hasSpecialOffer = Boolean(offerPricing && offerPricing.hasOffer);
+  const currentPrice = hasSpecialOffer
+    ? Math.min(offerPricing!.discountedPrice, staticSalePrice)
+    : staticSalePrice;
+
   const hasDiscount = currentPrice < originalPrice;
+  const offerCountdown = activeOffer
+    ? getTimeRemaining(activeOffer.end_date)
+    : null;
+  const offerBadgeText = activeOffer
+    ? formatDiscountLabel(activeOffer.discount_type, activeOffer.discount_value)
+    : null;
   const currentStock =
     activeVariant?.stock !== undefined
       ? Number(activeVariant.stock)
@@ -128,14 +171,20 @@ export function ProductDetailClient({
   const productForCart = {
     ...product,
     images,
-    price: Number(activeVariant?.price ?? product.price),
-    discountPrice: activeVariant?.discountPrice
-      ? Number(activeVariant.discountPrice)
-      : null,
+    price: originalPrice,
+    discountPrice: hasDiscount ? currentPrice : null,
     size: activeVariant?.size || product.size || "100ml",
     selectedVariantId: activeVariant?.id || null,
     stock: currentStock,
-    variants,
+    appliedOfferId: hasSpecialOffer ? activeOffer?.id || null : null,
+    appliedOfferTitle: hasSpecialOffer ? activeOffer?.title || null : null,
+    variants: variants.map((v) => {
+      if (v.size !== (activeVariant?.size || product.size)) return v;
+      return {
+        ...v,
+        discountPrice: hasDiscount ? currentPrice : v.discountPrice,
+      };
+    }),
   };
 
   const handleAddToCart = async () => {
@@ -237,12 +286,20 @@ export function ProductDetailClient({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/60 via-transparent to-transparent pointer-events-none" />
 
-              {product.isBestSeller && (
-                <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gold text-obsidian-950 shadow-gold-glow flex items-center gap-1.5">
-                  <Sparkles size={12} />
-                  Best Seller Flacon
-                </div>
-              )}
+              <div className="absolute top-4 left-4 z-10 flex flex-col items-start gap-2">
+                {hasSpecialOffer && (
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0a0a0a]/95 border border-[#D4AF37] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37] shadow-[0_0_24px_rgba(212,175,55,0.45)] backdrop-blur-md">
+                    <Flame size={13} className="text-[#D4AF37]" />
+                    <span>Special Offer &bull; {offerBadgeText}</span>
+                  </div>
+                )}
+                {product.isBestSeller && (
+                  <div className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gold text-obsidian-950 shadow-gold-glow flex items-center gap-1.5">
+                    <Sparkles size={12} />
+                    Best Seller Flacon
+                  </div>
+                )}
+              </div>
             </motion.div>
 
             {images.length > 1 && (
@@ -311,7 +368,68 @@ export function ProductDetailClient({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-obsidian-900/80 border border-neutral-800 flex items-baseline gap-4">
+            {/* Active Luxury Offer Spotlight Box */}
+            {hasSpecialOffer && activeOffer && offerCountdown && (
+              <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#141007] via-[#0a0a0a] to-[#0a0a0a] p-5 shadow-[0_0_32px_rgba(212,175,55,0.14)] space-y-4">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" />
+
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1.5 max-w-md">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
+                        <Flame size={10} />
+                        Special Offer
+                      </span>
+                      <span className="inline-flex items-center rounded-full bg-gradient-to-r from-[#b38728] via-[#D4AF37] to-[#f5d061] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0a0a0a]">
+                        {offerBadgeText}
+                      </span>
+                    </div>
+                    <h2 className="font-serif text-lg sm:text-xl font-bold text-ivory">
+                      {activeOffer.title}
+                    </h2>
+                    {activeOffer.description && (
+                      <p className="text-xs text-neutral-300 leading-relaxed">
+                        {activeOffer.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Live Countdown */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]/90">
+                    <Clock size={11} />
+                    <span>Offer Ends In</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 max-w-xs">
+                    {[
+                      { v: offerCountdown.days, l: "Days" },
+                      { v: offerCountdown.hours, l: "Hrs" },
+                      { v: offerCountdown.minutes, l: "Min" },
+                      { v: offerCountdown.seconds, l: "Sec" },
+                    ].map((t) => (
+                      <div
+                        key={t.l}
+                        className="rounded-lg border border-[#D4AF37]/30 bg-black/80 py-2 text-center"
+                      >
+                        <div className="font-serif text-base sm:text-lg font-bold text-[#D4AF37] leading-none tabular-nums">
+                          {mounted ? String(Math.max(0, t.v)).padStart(2, "0") : "--"}
+                        </div>
+                        <div className="mt-1 text-[9px] uppercase tracking-[0.18em] text-neutral-400">
+                          {t.l}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div
+              className={`p-4 rounded-2xl bg-obsidian-900/80 border flex flex-wrap items-baseline gap-4 ${
+                hasSpecialOffer ? "border-[#D4AF37]/45" : "border-neutral-800"
+              }`}
+            >
               <span className="font-serif text-3xl sm:text-4xl font-bold text-gold">
                 PKR {Number(currentPrice).toLocaleString()}
               </span>
@@ -321,7 +439,13 @@ export function ProductDetailClient({
                 </span>
               )}
               {hasDiscount && (
-                <span className="text-xs font-bold text-rose-400 uppercase tracking-wider ml-auto">
+                <span
+                  className={`text-xs font-bold uppercase tracking-wider ml-auto ${
+                    hasSpecialOffer
+                      ? "rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 px-3 py-1 text-[#D4AF37]"
+                      : "text-rose-400"
+                  }`}
+                >
                   Save PKR {(originalPrice - currentPrice).toLocaleString()}
                 </span>
               )}
@@ -387,7 +511,18 @@ export function ProductDetailClient({
                       selectedVariant?.id === variant.id ||
                       (selectedVariant?.size === variant.size &&
                         !selectedVariant?.id);
-                    const variantPrice = variant.discountPrice || variant.price;
+                    const baseVariantPrice = Number(variant.price);
+                    const staticVariantSale =
+                      variant.discountPrice && Number(variant.discountPrice) > 0
+                        ? Number(variant.discountPrice)
+                        : baseVariantPrice;
+                    const variantPrice = activeOffer
+                      ? Math.min(
+                          calculateDiscountedPrice(baseVariantPrice, activeOffer)
+                            .discountedPrice,
+                          staticVariantSale
+                        )
+                      : staticVariantSale;
                     return (
                       <button
                         key={variant.id || idx}

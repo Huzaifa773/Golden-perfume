@@ -7,6 +7,7 @@ import {
   Users,
   ShoppingCart,
   CreditCard,
+  Tag,
   ArrowLeft,
   ShieldCheck,
   Sparkles,
@@ -19,6 +20,7 @@ import { authOptions } from "@/lib/auth";
 const NAV_ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/products", label: "Catalog Products", icon: Package },
+  { href: "/admin/offers", label: "Offers & Promos", icon: Tag },
   { href: "/admin/orders", label: "Customer Orders", icon: ShoppingCart },
   { href: "/admin/payments", label: "Payment Verification", icon: CreditCard },
   { href: "/admin/users", label: "Patron Registry", icon: Users },

@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   LogOut,
   Sparkles,
+  Flame,
   Phone,
   ChevronDown,
 } from "lucide-react";
@@ -27,6 +28,7 @@ const NAV_LINKS = [
   { name: "Men's Perfumes", href: "/men" },
   { name: "Women's Perfumes", href: "/women" },
   { name: "Attar & Oud", href: "/attar" },
+  { name: "Offers", href: "/offers" },
   { name: "About Us", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
@@ -43,7 +45,30 @@ export function Navbar() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const [activeOffersCount, setActiveOffersCount] = useState(0);
   const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/offers")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const count =
+          typeof data.count === "number"
+            ? data.count
+            : Array.isArray(data.offers)
+            ? data.offers.length
+            : 0;
+        setActiveOffersCount(count);
+      })
+      .catch(() => {
+        // Silent fallback — navbar renders plain "Offers" if fetch fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -330,6 +355,49 @@ export function Navbar() {
                 link.href === "/"
                   ? pathname === "/"
                   : pathname.startsWith(link.href);
+              const isOffers = link.href === "/offers";
+
+              if (isOffers) {
+                return (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    className={`group/offer relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs uppercase tracking-widest font-semibold transition-all duration-300 ${
+                      activeOffersCount > 0
+                        ? "border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#D4AF37] shadow-[0_0_18px_rgba(212,175,55,0.18)] hover:bg-[#D4AF37]/20 hover:border-[#D4AF37] hover:shadow-[0_0_26px_rgba(212,175,55,0.35)]"
+                        : isActive
+                        ? "text-[#D4AF37] border border-[#D4AF37]/40 bg-[#D4AF37]/10"
+                        : "text-[#D4AF37]/85 hover:text-[#f5d061] border border-transparent hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/5"
+                    }`}
+                  >
+                    <Flame
+                      size={13}
+                      className={`text-[#D4AF37] transition-transform duration-300 group-hover/offer:scale-110 ${
+                        activeOffersCount > 0 ? "drop-shadow-[0_0_6px_rgba(212,175,55,0.6)]" : ""
+                      }`}
+                    />
+                    <span>{link.name}</span>
+
+                    {activeOffersCount > 0 && (
+                      <span className="ml-0.5 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b38728] via-[#D4AF37] to-[#f5d061] px-1.5 py-[1px] text-[9px] font-bold leading-tight text-[#0a0a0a] shadow-[0_0_10px_rgba(212,175,55,0.5)] tabular-nums">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0a0a0a] opacity-60" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#0a0a0a]" />
+                        </span>
+                        {activeOffersCount}
+                      </span>
+                    )}
+
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeNavIndicator"
+                        className="absolute -bottom-[9px] left-2 right-2 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                  </Link>
+                );
+              }
 
               return (
                 <Link
@@ -413,6 +481,39 @@ export function Navbar() {
                       link.href === "/"
                         ? pathname === "/"
                         : pathname.startsWith(link.href);
+                    const isOffers = link.href === "/offers";
+
+                    if (isOffers) {
+                      return (
+                        <Link
+                          key={link.name}
+                          href={link.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs uppercase tracking-wider font-semibold transition-all border ${
+                            activeOffersCount > 0 || isActive
+                              ? "bg-[#D4AF37]/12 text-[#D4AF37] border-[#D4AF37]/45 shadow-[0_0_18px_rgba(212,175,55,0.14)]"
+                              : "bg-[#D4AF37]/5 text-[#D4AF37]/90 border-[#D4AF37]/20 hover:bg-[#D4AF37]/12"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <Flame size={14} className="text-[#D4AF37]" />
+                            <span>{link.name}</span>
+                          </span>
+
+                          {activeOffersCount > 0 ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#b38728] via-[#D4AF37] to-[#f5d061] px-2 py-0.5 text-[10px] font-bold text-[#0a0a0a] tabular-nums">
+                              <span className="relative flex h-1.5 w-1.5">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0a0a0a] opacity-60" />
+                                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#0a0a0a]" />
+                              </span>
+                              {activeOffersCount} Live
+                            </span>
+                          ) : (
+                            <Sparkles size={13} className="text-[#D4AF37]/70" />
+                          )}
+                        </Link>
+                      );
+                    }
 
                     return (
                       <Link

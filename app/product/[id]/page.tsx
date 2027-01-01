@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 import { JsonLd } from "@/components/JsonLd";
 import { getCachedProductDetail } from "@/lib/queries";
+import { calculateDiscountedPrice } from "@/lib/offer-utils";
 import {
   buildPageMetadata,
   buildProductJsonLd,
@@ -32,10 +33,17 @@ export async function generateMetadata({
   }
 
   const { product } = data;
-  const effectivePrice =
+  const baseEffective =
     product.discountPrice && product.discountPrice > 0
       ? product.discountPrice
       : product.price;
+  const effectivePrice = product.activeOffer
+    ? Math.min(
+        calculateDiscountedPrice(product.price, product.activeOffer)
+          .discountedPrice,
+        baseEffective
+      )
+    : baseEffective;
   const canonicalPath = `/product/${product.slug || product.id}`;
   const description = `${product.description?.slice(0, 110) || product.name} — PKR ${effectivePrice.toLocaleString()} with express COD delivery in Pakistan.`;
 
@@ -62,6 +70,17 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   const { product, relatedProducts } = data;
   const canonicalPath = `/product/${product.slug || product.id}`;
+  const baseEffective =
+    product.discountPrice && product.discountPrice > 0
+      ? product.discountPrice
+      : product.price;
+  const effectiveDiscountPrice = product.activeOffer
+    ? Math.min(
+        calculateDiscountedPrice(product.price, product.activeOffer)
+          .discountedPrice,
+        baseEffective
+      )
+    : product.discountPrice;
 
   return (
     <>
@@ -75,7 +94,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             brand: product.brand,
             sku: product.sku,
             price: product.price,
-            discountPrice: product.discountPrice,
+            discountPrice: effectiveDiscountPrice,
             stock: product.stock,
             images: product.images,
             rating: product.rating,
